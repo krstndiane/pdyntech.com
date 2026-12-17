@@ -3,17 +3,15 @@ export function SailboatWatermark() {
     <svg
       aria-hidden="true"
       focusable="false"
-      viewBox="0 0 440 360"
+      viewBox="0 0 220 230"
       fill="none"
-      className="h-full w-full text-fg"
+      stroke="currentColor"
+      strokeWidth="5"
+      className="size-full text-fg"
     >
-      <g stroke="currentColor" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round">
-        <path d="M128 38c46 58 66 117 65 190l-99 12c40-63 55-128 34-202Z" />
-        <path d="M147 48c66 33 111 94 130 181l-76 3c-4-72-20-133-54-184Z" />
-        <path d="M201 102c48 28 82 70 102 127l-73 3c-3-50-13-93-29-130Z" />
-        <path d="M58 264h323l-40 50c-18 17-34-4-53 0s-29 16-49 0-32-1-49 0-32 15-49 0-32-8-49 0l-34-50Z" />
-        <path d="M72 264 382 245" />
-      </g>
+      <path d="M32 10Q74 98 32 179Q87 155 140 166Q134 59 32 10Z" />
+      <path d="M108 56Q151 113 152 170Q168 161 187 166Q168 97 108 56Z" />
+      <path d="M13 192L211 177Q194 202 177 216C166 224 160 207 141 215S116 208 98 215S73 207 55 215Q42 221 37 216Z" />
     </svg>
   );
 }
