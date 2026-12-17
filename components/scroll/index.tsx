@@ -2,43 +2,96 @@
 
 import { useEffect } from "react";
 import { watchSections } from "./navigation";
+import { entrance, hero, range } from "./hero";
 
-export function PageScroll() {
+type Beat = (element: HTMLElement, viewport: number) => (progress: number) => void;
+const beats: [string, Beat][] = [
+  ["#top", hero],
+];
+
+function useScrollBeats() {
   useEffect(() => {
-    const stopSpy = watchSections();
     const header = document.querySelector<HTMLElement>("[data-nav]")!;
     const progress = header.querySelector<HTMLElement>("[data-progress]")!;
-    let distance = 1;
+    const html = document.documentElement;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const elements = beats.flatMap(([selector, setup]) =>
+      Array.from(document.querySelectorAll<HTMLElement>(selector), el => ({ el, setup })));
+    let updates: ((y: number) => void)[] = [];
     let frame = 0;
+    let distance = 1;
+    let disposed = false;
+    const stopIntro = reduced.matches ? null : entrance();
 
     function render() {
       frame = 0;
       if (document.hidden) return;
-      header.toggleAttribute("data-scrolled", scrollY > 8);
-      progress.style.transform = `scaleX(${Math.max(0, Math.min(1, scrollY / distance))})`;
+      const y = scrollY;
+      header.toggleAttribute("data-scrolled", y > 8);
+      progress.style.transform = `scaleX(${range(y / distance)})`;
+      for (const update of updates) update(y);
     }
+
     function request() {
       if (!frame && !document.hidden) frame = requestAnimationFrame(render);
     }
+
     function measure() {
-      distance = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      if (disposed || document.hidden) return;
+      const vh = innerHeight;
+      distance = Math.max(1, html.scrollHeight - vh);
+      updates = reduced.matches ? [] : elements.map(({ el, setup }) => {
+        const top = el.getBoundingClientRect().top + scrollY;
+        const start = el.id === "top" ? 0 : top - vh;
+        const end = top + el.offsetHeight;
+        const update = setup(el, vh);
+        let previous = -1;
+        return (y: number) => {
+          // A jump across the section still needs one final update at its boundary.
+          const p = range(y, start, end);
+          if (previous === p) return;
+          previous = p;
+          update(p);
+        };
+      });
       request();
+    }
+
+    function reset() {
+      html.toggleAttribute("data-scroll-ready", !reduced.matches);
+      document.querySelectorAll<HTMLElement>("[data-beat]").forEach(el => {
+        el.style.removeProperty("transform");
+        el.style.removeProperty("opacity");
+        el.style.removeProperty("clip-path");
+      });
+      measure();
     }
 
     const resize = new ResizeObserver(measure);
     resize.observe(document.body);
-    measure();
+    for (const { el } of elements) resize.observe(el);
+    reset();
+    document.fonts.ready.then(measure);
+    reduced.addEventListener("change", reset);
     window.addEventListener("scroll", request, { passive: true });
     window.addEventListener("resize", measure);
     document.addEventListener("visibilitychange", measure);
     return () => {
-      stopSpy();
+      disposed = true;
+      stopIntro?.();
       resize.disconnect();
       cancelAnimationFrame(frame);
+      html.removeAttribute("data-scroll-ready");
+      reduced.removeEventListener("change", reset);
       window.removeEventListener("scroll", request);
       window.removeEventListener("resize", measure);
       document.removeEventListener("visibilitychange", measure);
     };
   }, []);
+}
+
+export function PageScroll() {
+  useScrollBeats();
+  useEffect(watchSections, []);
   return null;
 }
