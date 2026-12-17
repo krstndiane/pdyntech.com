@@ -17,7 +17,12 @@ export type Project = {
   domain: string;
   /** Full URL. */
   url: string;
+  /** Line icon (fallback only, e.g. for tiny sizes). Prefer `logo`. */
   icon: ProjectIcon;
+  /** The product's own original app logo (Dia's file). Use this on cards and in the showcase. */
+  logo: string;
+  /** PDYN-style family mark (white tile, black glyph). Not used on the site yet. */
+  familyMark: string;
   featured: boolean;
   /** Badge text on the featured card. */
   badge?: string;
@@ -48,6 +53,8 @@ export const projects: Project[] = [
     summary: "Digital bulletin board where SK councils keep their records open.",
     domain: "sinag.pdyntech.com",
     url: "https://sinag.pdyntech.com",
+    logo: "/brand/sinag-logo-512.png",
+    familyMark: "/brand/sinag-mark.svg",
     icon: "sun",
     featured: false,
   },
@@ -58,6 +65,8 @@ export const projects: Project[] = [
     summary: "Route-aware day planner; when plans change, it suggests another way.",
     domain: "segue.pdyntech.com",
     url: "https://segue.pdyntech.com",
+    logo: "/brand/segue-logo-512.png",
+    familyMark: "/brand/segue-mark.svg",
     icon: "route",
     featured: false,
   },
@@ -68,6 +77,8 @@ export const projects: Project[] = [
     summary: "Teach an app how someone writes, then chat with that style again.",
     domain: "imy.pdyntech.com",
     url: "https://imy.pdyntech.com",
+    logo: "/brand/imy-logo-512.png",
+    familyMark: "/brand/imy-mark.svg",
     icon: "chat",
     featured: false,
   },
@@ -79,6 +90,8 @@ export const projects: Project[] = [
       "Freight advances for island shipping lines, guarded by an AI that can't overspend.",
     domain: "sailo.pdyntech.com",
     url: "https://sailo.pdyntech.com",
+    logo: "/brand/sailo-logo-512.png",
+    familyMark: "/brand/sailo-mark.svg",
     icon: "sailboat",
     featured: true,
     badge: "3rd Place · VELO × NOIR Finals",

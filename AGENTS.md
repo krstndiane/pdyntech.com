@@ -3,17 +3,19 @@
 pdyntech.com is the site for **PDYN Technologies** (aka Padayon Tech; "Padayon" = keep going).
 Stack: Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · pnpm · deployed on Vercel.
 
-Read this whole file before you write code. Then read **`docs/BRAND.md`** (brand and UI plan) and the prompt file you were given in `prompts/`. Visual references are in `docs/reference/`. The mockups are `docs/reference/PDYN-Tech-Website-Mockups.pdf` (Home, Projects, Recognition, About, Contact, mobile).
+Read this whole file before you write code. Then read **`docs/BRAND.md`** (brand and UI plan) and the prompt file you were given in `prompts/`. Visual references are in `docs/reference/`. The mockups are `docs/reference/PDYN-Tech-Website-Mockups.pdf`. Dia's later notes in `docs/reference/dia-notes-2026-12-18/` override the mockups where they differ.
+
+**The site is one scrolling landing page** at `/`, with sections `#top`, `#projects`, `#recognition`, `#about`, `#contact`. The old routes (`/projects`, …) redirect to those anchors (`next.config.ts`).
 
 ## Who owns what
 
 | Area | Owner | Branch |
 | --- | --- | --- |
-| `app/**` pages and layouts (`page.tsx`, `layout.tsx`, `loading.tsx`, `not-found.tsx`, …) | **Codex** | `feat/pages` |
-| `components/**` **except** `components/motion/` | **Codex** | `feat/pages` |
+| `app/**` pages and layouts (`page.tsx`, `layout.tsx`, `loading.tsx`, `not-found.tsx`, …) | **Codex** | `feat/pages`, `feat/landing` |
+| `components/**` **except** `components/motion/` (includes page scroll choreography in `components/scroll/`) | **Codex** | `feat/pages`, `feat/landing` |
 | `app/api/**`, `lib/server/**`, `.github/workflows/**`, `.env.example` | **Grok** | `feat/backend` |
 | `app/sitemap.ts`, `app/robots.ts`, `app/opengraph-image.*`, `app/icon.*`, `app/apple-icon.*`, `app/manifest.ts` | **Grok** | `feat/backend` |
-| `components/motion/**` | **Claude** | `feat/motion` |
+| `components/motion/**`, `public/showcase/**` | **Claude** | `feat/motion` |
 | `public/brand/**` | **Gemini** (outside Orca, files delivered by Dia). The lead seeded the PDYN mark and wordmark. | `feat/brand` |
 | `docs/**`, `content/**`, theme tokens (`app/theme.css`, `app/globals.css`, `app/fonts.ts`), `lib/contact-contract.ts`, root config (`package.json` scripts, `next.config.ts`, `tsconfig.json`, `eslint.config.mjs`), `AGENTS.md`, `prompts/` | **Lead** only | `main` (via lead) |
 
@@ -33,11 +35,19 @@ These exist so nobody has to edit another agent's files. Import them; don't chan
   - Background utilities: `.bg-hero` (the signature gradient: orange bloom upper-right, silver glint top-left) and `.bg-glow` (a single radial blob).
   - Raw CSS vars are `--pdyn-*`. Don't add hex colors in components. If you need a token that doesn't exist, ask.
 - **Motion API:** `@/components/motion` exports:
-  - `<IntroScreen />`: no props, the first child of the Home page.
-  - `<ProjectShowcase projects={Project[]} />`: on `/projects`, below the 2x2 grid.
+  - `<IntroScreen />`: no props, the first child of the page.
+  - `<ProjectShowcase projects={Project[]} />`: inside the pinned stage of `#projects`.
   - `<Reveal delay? className?>…</Reveal>`: fade-up on scroll, wrapping sections and cards.
   Claude may change what they render but not their names or props. Codex mounts them and never edits their internals.
-- **Brand assets:** `/brand/pdyn-mark.svg` (tile and arrow), `/brand/pdyn-arrow.svg` (arrow only, `currentColor`), `/brand/pdyn-mark.png`, `/brand/pdyn-wordmark-white.png` ("PDYN / TECHNOLOGIES", white on transparent). The SVGs are redraws and may be replaced by masters with the same filenames.
+- **DOM hooks between the page and the motion layer** (attributes, no props):
+  - `data-pdyn-scroll-stage` goes on the tall wrapper around the showcase's sticky viewport (Codex). `ProjectShowcase` finds its closest ancestor with this attribute and maps the wrapper's scroll progress (0 to 1) to the project in front (Claude). With no stage, it keeps its timed auto-advance.
+  - `data-pdyn-hero-mark` goes on the hero's PDYN mark image (Codex). `IntroScreen` may land its final frame on that element's rect (Claude).
+  - `data-pdyn-intro="done"` is set on `<html>` by `IntroScreen` when the intro ends or is skipped, and right away for returning visitors and reduced motion (Claude). The hero entrance waits for it (Codex).
+- **Brand assets: show Dia's original logos and don't redraw or retype them.**
+  - PDYN mark: `/brand/pdyn-mark.png` (original tile).
+  - Wordmarks: `/brand/pdyn-wordmark-white.png` ("PDYN / TECHNOLOGIES") and `/brand/pdyn-wordmark-pdyn-white.png` ("PDYN" only, for the nav). Both are keyed straight out of the original lockup, white on transparent.
+  - Product logos: `project.logo` (`/brand/<slug>-logo-512.png`) is each product's own app logo. Use it on cards and in the showcase.
+  - `pdyn-mark.svg` / `pdyn-arrow.svg` are geometry for the intro animation only. The `*-mark.svg` family marks and `sailboat.svg` came from the Gemini brief. Only `sailboat.svg` is in use (the Recognition watermark).
 - **SEO API:** `@/lib/server/seo` exports `rootMetadata` (used in `app/layout.tsx`) and `pageMetadata({ title, description?, path })` (used by every page's `export const metadata`). Grok may change what they return but not their signatures.
 - **Contact API:** `@/lib/contact-contract` defines `CONTACT_ENDPOINT`, `CONTACT_LIMITS`, `ContactRequest`, `ContactResponse`. The form (Codex) and the route (Grok) both follow it exactly.
 
@@ -62,7 +72,7 @@ These exist so nobody has to edit another agent's files. Import them; don't chan
 - **Type:** headlines in `font-display` (Unbounded, heavy, wide), at most two lines, with the last phrase in `text-accent`. Body in `font-sans` (Inter), 16–18px, `text-muted`. Labels, eyebrows, category tags, URLs, and stats in `font-mono`, uppercase, wide tracking.
 - **Eyebrow:** a 40px × 2px orange rule, a gap, then a `tracking-eyebrow` mono label, e.g. `—— PROJECTS`.
 - **Buttons:** primary is solid `bg-accent` with **`text-on-accent` (ink)**, `rounded-button`. Secondary is a 1px white outline. Never put white text on orange; it fails contrast.
-- **Cards:** `bg-surface`, `border-line`, `rounded-card`. A thin line icon sits top-left, followed by the mono category, the name, a one-line description, and the mono URL.
+- **Cards:** `bg-surface`, `border-line`, `rounded-card`. The product's own logo sits top-left (`project.logo`, ~44px, `rounded-mark`), followed by the mono category, the name, a one-line description, and the mono URL.
 - **Voice:** plain, confident, short sentences, civic-minded. No buzzwords.
 - Mobile-first. Respect `prefers-reduced-motion`.
 

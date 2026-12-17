@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none" role="img" aria-label="Sinag">
+  <defs>
+    <linearGradient id="sun-fill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE96B"/>
+      <stop offset="100%" stop-color="#E5B800"/>
+    </linearGradient>
+    <linearGradient id="ray-blue" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#F7CE16"/>
+      <stop offset="45%" stop-color="#8FA8D6"/>
+      <stop offset="100%" stop-color="#0038A8"/>
+    </linearGradient>
+    <linearGradient id="ray-red" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#F7CE16"/>
+      <stop offset="50%" stop-color="#E8751A"/>
+      <stop offset="100%" stop-color="#CE1126"/>
+    </linearGradient>
+    <linearGradient id="ray-gold" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#F5C400"/>
+      <stop offset="100%" stop-color="#FFF4B0" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <circle cx="300" cy="300" r="88" fill="url(#sun-fill)"/>
+  <circle cx="300" cy="300" r="70" fill="none" stroke="#CFA300" stroke-width="3"/>
+  <!-- 8 major rays -->
+  <polygon points="274,200 326,200 300,14" fill="url(#ray-blue)"/>
+  <polygon points="274,200 326,200 300,14" fill="url(#ray-red)" transform="rotate(45 300 300)"/>
+  <polygon points="274,200 326,200 300,14" fill="url(#ray-blue)" transform="rotate(90 300 300)"/>
+  <polygon points="274,200 326,200 300,14" fill="url(#ray-red)" transform="rotate(135 300 300)"/>
+  <polygon points="274,200 326,200 300,14" fill="url(#ray-blue)" transform="rotate(180 300 300)"/>
+  <polygon points="274,200 326,200 300,14" fill="url(#ray-red)" transform="rotate(225 300 300)"/>
+  <polygon points="274,200 326,200 300,14" fill="url(#ray-blue)" transform="rotate(270 300 300)"/>
+  <polygon points="274,200 326,200 300,14" fill="url(#ray-red)" transform="rotate(315 300 300)"/>
+  <!-- 8 minor rays -->
+  <polygon points="288,200 312,200 300,72" fill="url(#ray-gold)" transform="rotate(22.5 300 300)"/>
+  <polygon points="288,200 312,200 300,72" fill="url(#ray-gold)" transform="rotate(67.5 300 300)"/>
+  <polygon points="288,200 312,200 300,72" fill="url(#ray-gold)" transform="rotate(112.5 300 300)"/>
+  <polygon points="288,200 312,200 300,72" fill="url(#ray-gold)" transform="rotate(157.5 300 300)"/>
+  <polygon points="288,200 312,200 300,72" fill="url(#ray-gold)" transform="rotate(202.5 300 300)"/>
+  <polygon points="288,200 312,200 300,72" fill="url(#ray-gold)" transform="rotate(247.5 300 300)"/>
+  <polygon points="288,200 312,200 300,72" fill="url(#ray-gold)" transform="rotate(292.5 300 300)"/>
+  <polygon points="288,200 312,200 300,72" fill="url(#ray-gold)" transform="rotate(337.5 300 300)"/>
+</svg>

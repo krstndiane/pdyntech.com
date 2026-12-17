@@ -84,3 +84,12 @@ Each product gets its own mark in the PDYN style (white rounded square, bold bla
 - **Fonts:** Unbounded (display), Inter (body), JetBrains Mono (labels), loaded in `app/fonts.ts`.
 - **Logo files:** `public/brand/pdyn-mark.png` and `pdyn-wordmark-white.png` come from the design system. `pdyn-mark.svg` and `pdyn-arrow.svg` are lead redraws traced from the PNG. Replace them with official vector masters when available.
 - **Showcase reference:** the sybiome.com recording is in Dia's Downloads as `Screen Recording 2026-12-18 at 1.16.44_AM.mov`. It's 43MB, so it isn't committed. Key frames are in `reference/showcase-reference-frames-{1,2}.jpg`.
+
+## 11. Dia's notes, 2026-12-18 (these override §5–6 where they differ)
+
+- **One page.** Every section lives on `/` and the nav scrolls to it. The nav stays see-through, so you watch the content move under it.
+- **Hero secondary button:** "Explore PDYN Tech ↗" opens the Facebook page. It replaces "See Sailo demo"; the Sailo demo link stays in Recognition.
+- **About:** the Team block is removed. Vision & Mission joins About, laid out as in `reference/dia-notes-2026-12-18/4-vision-mission.png`.
+- **Contact:** EMAIL pdyntechnology@gmail.com, LOCATION, and FACEBOOK.
+- **Logos:** use the original files. That means the PDYN tile PNG, the wordmarks keyed from the original lockup, and each product's own app logo on cards.
+- **Motion:** scroll-driven, and the project showcase follows the sybiome recording.
