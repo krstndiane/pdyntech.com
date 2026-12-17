@@ -44,24 +44,37 @@ const spreadFor = (mobile: boolean) => (mobile ? 0.74 : 0.98);
 
 /**
  * Pose for a slide `d` slots from centre at time `t` (s).
+ * `sc` is the scroll hand-off in [-1, 1]: 0 while the stage is centred in the
+ * viewport, -1 as it enters from below, +1 as it leaves through the top.
  * Translations are % of the slide's own box, so no measuring is needed.
  */
-function pose(d: number, t: number, i: number, mobile: boolean) {
+function pose(d: number, t: number, i: number, mobile: boolean, sc = 0) {
   const a = Math.abs(d);
   const s = Math.sign(d);
   const near = Math.min(a, 1);
   const tilt = mobile ? 0.55 : 1;
   const spread = spreadFor(mobile);
 
-  const x = s * (a <= 1 ? a * spread : spread + (a - 1) * spread * 0.4) * 100;
-  const z = -a * (mobile ? 240 : 400);
-  const y = Math.sin(t * 0.6 + i * 0.9) * 1.5; // % of height
+  // Shared "camera" sway: every card turns and shifts together, so the whole
+  // field reads as one slow orbit (the reference), not cards bobbing alone.
+  const orbit = Math.sin(t * 0.21);
+  const camYaw = orbit * 5 * tilt;
+  const camPitch = Math.sin(t * 0.17 + 1) * 2.5 * tilt;
+
+  // Scroll hand-off: the field disperses, sinks back and fades as it leaves.
+  const depth = Math.abs(sc);
+  const disperse = 1 + depth * 0.35;
+
+  const x = (s * (a <= 1 ? a * spread : spread + (a - 1) * spread * 0.4) * 100 - orbit * 3) * disperse;
+  const z = -a * (mobile ? 240 : 400) + d * orbit * 60 - depth * (mobile ? 260 : 420);
+  const y = Math.sin(t * 0.6 + i * 0.9) * 1.5 - sc * 14; // % of height
   // Centre card: tilted toward the viewer like the reference. Sides: turned inward.
-  const ry = (-8 * (1 - near) - s * Math.min(a, 1.6) * 38) * tilt + Math.sin(t * 0.35 + i * 2.1) * 2.5;
-  const rx = (9 * (1 - near) + 4 * near) * tilt + Math.sin(t * 0.5 + i * 1.3) * 2;
+  const ry = (-8 * (1 - near) - s * Math.min(a, 1.6) * 38) * tilt + Math.sin(t * 0.35 + i * 2.1) * 2.5 + camYaw;
+  const rx = (9 * (1 - near) + 4 * near) * tilt + Math.sin(t * 0.5 + i * 1.3) * 2 + camPitch + sc * 10 * tilt;
   const rz = (-3 * (1 - near) + s * 2 * near) * tilt + Math.sin(t * 0.42 + i) * 1;
   const scale = 1 - 0.3 * Math.min(a, 1.5);
-  const opacity = a <= 1 ? 1 - 0.45 * a : Math.max(0, 0.55 - (a - 1) * 0.9);
+  const base = a <= 1 ? 1 - 0.45 * a : Math.max(0, 0.55 - (a - 1) * 0.9);
+  const opacity = base * (1 - 0.85 * depth ** 1.5);
 
   return {
     transform: `translate(-50%, -50%) translate3d(${x.toFixed(2)}%, ${y.toFixed(2)}%, ${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
@@ -76,6 +89,8 @@ type Sim = {
   target: number;
   idle: number;
   t: number;
+  /** Scroll hand-off in [-1, 1]; see `pose`. */
+  scroll: number;
   active: number;
   hover: boolean;
   focus: boolean;
@@ -105,6 +120,7 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
     target: 0,
     idle: 0,
     t: 0,
+    scroll: 0,
     active: 0,
     hover: false,
     focus: false,
@@ -156,7 +172,7 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
       for (let i = 0; i < n; i++) {
         const el = slideRefs.current[i];
         if (!el) continue;
-        const p = pose(wrap(i - s.pos, n), s.t, i, mobile);
+        const p = pose(wrap(i - s.pos, n), s.t, i, mobile, s.scroll);
         el.style.transform = p.transform;
         el.style.opacity = String(p.opacity);
         el.style.zIndex = String(p.zIndex);
@@ -181,16 +197,31 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
       }
     };
 
+    // Read geometry in scroll/resize handlers (before rAF writes), never
+    // inside the frame, so the loop stays write-only.
+    const measure = () => {
+      const r = root.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const centre = r.top + r.height / 2;
+      s.scroll = clamp((vh / 2 - centre) / (vh * 0.6), -1, 1);
+    };
+    measure();
+
     const io = new IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting;
+      if (onScreen) measure();
       sync();
     });
     io.observe(root);
     document.addEventListener("visibilitychange", sync);
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure, { passive: true });
 
     return () => {
       io.disconnect();
       document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
       cancelAnimationFrame(raf);
       raf = 0;
     };
