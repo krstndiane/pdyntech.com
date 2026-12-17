@@ -13,12 +13,24 @@ import styles from "./project-showcase.module.css";
 // float, and writes transform/opacity straight to the slides; React state
 // only changes when the active slide changes. No animation library.
 //
+// Inside a scroll stage (closest `[data-pdyn-scroll-stage]` ancestor, see
+// AGENTS.md "DOM hooks"), page scroll is the single source of truth: the
+// stage's progress (0 when it pins, 1 when it unpins) maps to `pos`, so
+// scrolling brings each project to the front in order. No timed advance and no
+// drag there; arrows and dots scroll the page to the matching point. Outside a
+// stage it auto-advances on a timer and can be dragged.
+//
 // Reduced motion: CSS turns the stage into a snap-scroll row from first paint
 // and the loop never starts.
 
 export type ProjectShowcaseProps = { projects: Project[] };
 
 const AUTO_ADVANCE_S = 4.5;
+const STAGE_ATTR = "[data-pdyn-scroll-stage]";
+/** Share of stage progress held still at each end, so Sinag and Sailo rest. */
+const STAGE_HOLD = 0.06;
+/** How fast `pos` follows scroll inside a stage (1/s); smooths wheel steps. */
+const STAGE_FOLLOW = 9;
 const DRAG_THRESHOLD_PX = 6;
 const SPRING_K = 90;
 const SPRING_C = 2 * Math.sqrt(SPRING_K) * 0.8; // slightly under-damped: a soft settle
@@ -38,6 +50,12 @@ const mod = (a: number, n: number) => ((a % n) + n) % n;
 /** Signed distance wrapped into [-n/2, n/2). */
 const wrap = (d: number, n: number) => mod(d + n / 2, n) - n / 2;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/** Stage progress -> slide position in [0, n-1], with a short hold at each end. */
+const stageToPos = (p: number, n: number) =>
+  clamp((p - STAGE_HOLD) / (1 - 2 * STAGE_HOLD), 0, 1) * (n - 1);
+const posToStage = (pos: number, n: number) =>
+  STAGE_HOLD + (n > 1 ? pos / (n - 1) : 0) * (1 - 2 * STAGE_HOLD);
 
 /** Fraction of a card width between neighbouring slides. */
 const spreadFor = (mobile: boolean) => (mobile ? 0.74 : 0.98);
@@ -73,7 +91,9 @@ function pose(d: number, t: number, i: number, mobile: boolean, sc = 0) {
   const rx = (9 * (1 - near) + 4 * near) * tilt + Math.sin(t * 0.5 + i * 1.3) * 2 + camPitch + sc * 10 * tilt;
   const rz = (-3 * (1 - near) + s * 2 * near) * tilt + Math.sin(t * 0.42 + i) * 1;
   const scale = 1 - 0.3 * Math.min(a, 1.5);
-  const base = a <= 1 ? 1 - 0.45 * a : Math.max(0, 0.55 - (a - 1) * 0.9);
+  // Cards stay solid within one slot of the front (depth comes from scale
+  // and Z), then fade out by two slots, where the wrap-around flips sides.
+  const base = a <= 1 ? 1 : Math.max(0, 1 - (a - 1) * 1.6);
   const opacity = base * (1 - 0.85 * depth ** 1.5);
 
   return {
@@ -91,6 +111,10 @@ type Sim = {
   t: number;
   /** Scroll hand-off in [-1, 1]; see `pose`. */
   scroll: number;
+  /** Closest scroll-stage ancestor, if any. */
+  stage: HTMLElement | null;
+  /** That stage's progress in [0, 1]. */
+  stageP: number;
   active: number;
   hover: boolean;
   focus: boolean;
@@ -121,6 +145,8 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
     idle: 0,
     t: 0,
     scroll: 0,
+    stage: null,
+    stageP: 0,
     active: 0,
     hover: false,
     focus: false,
@@ -149,15 +175,19 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
       last = now;
       s.t += dt;
 
-      const holding = s.hover || s.focus || s.paused || s.open || s.dragging;
-      if (holding) {
+      if (s.stage) {
+        // Scroll drives position; ease toward it so wheel steps don't jump.
+        s.target = stageToPos(s.stageP, n);
+        s.pos += (s.target - s.pos) * (1 - Math.exp(-STAGE_FOLLOW * dt));
+        s.vel = 0;
+      } else if (s.hover || s.focus || s.paused || s.open || s.dragging) {
         s.idle = 0;
       } else if ((s.idle += dt) >= AUTO_ADVANCE_S) {
         s.idle = 0;
         s.target += 1;
       }
 
-      if (!s.dragging) {
+      if (!s.stage && !s.dragging) {
         s.vel += (SPRING_K * (s.target - s.pos) - SPRING_C * s.vel) * dt;
         s.pos += s.vel * dt;
       }
@@ -199,13 +229,32 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
 
     // Read geometry in scroll/resize handlers (before rAF writes), never
     // inside the frame, so the loop stays write-only.
+    s.stage = root.parentElement?.closest<HTMLElement>(STAGE_ATTR) ?? null;
     const measure = () => {
-      const r = root.getBoundingClientRect();
       const vh = window.innerHeight || 1;
-      const centre = r.top + r.height / 2;
-      s.scroll = clamp((vh / 2 - centre) / (vh * 0.6), -1, 1);
+      const stage = s.stage;
+      if (stage) {
+        const r = stage.getBoundingClientRect();
+        const travel = Math.max(r.height - vh, 1);
+        s.stageP = clamp(-r.top / travel, 0, 1);
+        // Entering before the pin, leaving after the unpin; still while pinned.
+        s.scroll =
+          r.top > 0
+            ? -clamp(r.top / (vh * 0.6), 0, 1)
+            : r.bottom < vh
+              ? clamp((vh - r.bottom) / (vh * 0.6), 0, 1)
+              : 0;
+      } else {
+        const r = root.getBoundingClientRect();
+        const centre = r.top + r.height / 2;
+        s.scroll = clamp((vh / 2 - centre) / (vh * 0.6), -1, 1);
+      }
     };
     measure();
+    if (s.stage) {
+      // Start on the scroll position, not on slide 0, when loading mid-stage.
+      s.pos = s.target = stageToPos(s.stageP, n);
+    }
 
     const io = new IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting;
@@ -219,6 +268,7 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
 
     return () => {
       io.disconnect();
+      s.stage = null;
       document.removeEventListener("visibilitychange", sync);
       window.removeEventListener("scroll", measure);
       window.removeEventListener("resize", measure);
@@ -228,20 +278,44 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
   }, [n, reduced]);
 
   // ---- Navigation -----------------------------------------------------------
-  const step = useCallback((by: number) => {
-    const s = sim.current;
-    s.target = Math.round(s.target) + by;
-    s.idle = 0;
-  }, []);
+  /** Inside a stage: scroll the page so slide `i` sits in front. */
+  const scrollStageTo = useCallback(
+    (i: number) => {
+      const stage = sim.current.stage;
+      if (!stage) return;
+      const r = stage.getBoundingClientRect();
+      const travel = Math.max(r.height - window.innerHeight, 0);
+      const top = window.scrollY + r.top + posToStage(clamp(i, 0, n - 1), n) * travel;
+      window.scrollTo({ top, behavior: "smooth" });
+    },
+    [n],
+  );
+
+  const step = useCallback(
+    (by: number) => {
+      const s = sim.current;
+      if (s.stage) {
+        scrollStageTo(clamp(Math.round(s.target) + by, 0, n - 1));
+        return;
+      }
+      s.target = Math.round(s.target) + by;
+      s.idle = 0;
+    },
+    [n, scrollStageTo],
+  );
 
   const goTo = useCallback(
     (i: number) => {
       const s = sim.current;
+      if (s.stage) {
+        scrollStageTo(i);
+        return;
+      }
       const from = Math.round(s.target);
       s.target = from + wrap(i - from, n);
       s.idle = 0;
     },
-    [n],
+    [n, scrollStageTo],
   );
 
   // ---- Expand panel -----------------------------------------------------------
@@ -275,7 +349,8 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
   const drag = useRef({ down: false, id: 0, x0: 0, pos0: 0, lastX: 0, lastT: 0, v: 0 });
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (reduced || (e.pointerType === "mouse" && e.button !== 0)) return;
+    // In a stage the page scroll is the input; no horizontal drag.
+    if (reduced || sim.current.stage || (e.pointerType === "mouse" && e.button !== 0)) return;
     // Mouse: no text selection or focus-on-press while dragging cards.
     if (e.pointerType === "mouse") e.preventDefault();
     const s = sim.current;
@@ -346,7 +421,7 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
       ref={rootRef}
       aria-roledescription="carousel"
       aria-label="PDYN projects"
-      className="relative isolate overflow-hidden rounded-panel border border-line bg-[radial-gradient(ellipse_at_50%_45%,var(--pdyn-surface-2),var(--pdyn-void)_72%)]"
+      className={`${styles.root} relative isolate overflow-hidden rounded-panel border border-line bg-[radial-gradient(ellipse_at_50%_45%,var(--pdyn-surface-2),var(--pdyn-void)_72%)]`}
       onKeyDown={onKeyDown}
       onPointerEnter={(e) => {
         if (e.pointerType === "mouse") sim.current.hover = true;
@@ -423,7 +498,7 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
         })}
       </div>
 
-      <div className="relative flex items-center justify-center gap-3 px-6 pb-8 motion-reduce:hidden">
+      <div className={`${styles.controls} relative flex items-center justify-center gap-3 px-6 pb-8 motion-reduce:hidden`}>
         <CircleButton label="Previous project" controls={slidesId} onClick={() => step(-1)}>
           <path d="M15 6l-6 6 6 6" />
         </CircleButton>
@@ -453,7 +528,7 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
           label={paused ? "Start auto-rotation" : "Pause auto-rotation"}
           controls={slidesId}
           onClick={() => setPaused((v) => !v)}
-          className="ml-2"
+          className={`${styles.pause} ml-2`}
         >
           {paused ? <path d="M8 5.5v13l10-6.5z" /> : <path d="M9 6v12M15 6v12" />}
         </CircleButton>

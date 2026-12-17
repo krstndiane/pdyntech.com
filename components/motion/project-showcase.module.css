@@ -32,6 +32,34 @@
   }
 }
 
+/* Inside the page's scroll stage (a sticky 100svh viewport): fill it, drop the
+   boxed look and our own giant name (the page's giant headline sits behind),
+   and drop drag + the auto-rotation toggle (scroll is the input there). */
+:global([data-pdyn-scroll-stage]) .root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+:global([data-pdyn-scroll-stage]) .viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  cursor: auto;
+}
+
+:global([data-pdyn-scroll-stage]) .backdropName,
+:global([data-pdyn-scroll-stage]) .pause {
+  display: none;
+}
+
+:global([data-pdyn-scroll-stage]) .controls {
+  padding-bottom: max(2rem, env(safe-area-inset-bottom));
+}
+
 /* Giant project name behind the cards, crossfading on change. */
 .backdropName {
   animation: name-in 700ms var(--pdyn-ease-out) both;
