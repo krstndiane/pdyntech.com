@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="PDYN">
+  <!-- Copy of public/brand/pdyn-mark.svg. Update both together. -->
+  <rect width="600" height="600" rx="126" fill="#FFFFFF"/>
+  <path d="M138.5 226 L261.5 376 L437.5 199.5 M305 199.5 H437.5 V330" fill="none" stroke="#0A0A0A" stroke-width="48" stroke-linejoin="miter" stroke-miterlimit="4" stroke-linecap="butt"/>
+</svg>

@@ -1,7 +1,8 @@
 /**
  * Site-wide copy and facts — single source of truth.
  * Owner: lead only. Other agents import from here; never edit.
- * Copy source: docs/BRAND.md §1, §6 and the mockups in docs/reference/.
+ * Copy source: docs/BRAND.md §1, §6, the mockups in docs/reference/, and
+ * Dia's notes in docs/reference/dia-notes-2026-12-18/ (single-page site, no team, vision & mission).
  */
 
 import { featuredProject } from "./projects";
@@ -35,6 +36,7 @@ export const site = {
   email: "pdyntechnology@gmail.com",
   location: "Pasig City, Philippines",
   facebook: "https://web.facebook.com/profile.php?id=61595269470373",
+  facebookLabel: "PDYN Technologies on Facebook",
   github: "https://github.com/krstndiane",
   founder: {
     name: "Dia Aviles",
@@ -42,19 +44,19 @@ export const site = {
     descriptors: ["Writer", "Public Servant", "IT Student"],
     affiliation: "PUP Sta. Mesa",
   } satisfies Person,
-  team: [{ name: "Helena Herrero" }, { name: "Ethan Baltazar" }] satisfies Person[],
   footer: {
     left: "PDYN TECHNOLOGIES",
     /** Render "Padayon." in the display face, "Keep going." in sans. */
     right: { strong: "Padayon.", rest: "Keep going." },
   },
+  /** Single-page site: every nav item is an anchor on "/". `id` matches the section element id. */
   nav: [
-    { label: "Projects", href: "/projects" },
-    { label: "Recognition", href: "/recognition" },
-    { label: "About", href: "/about" },
-    { label: "Contact", href: "/contact" },
-  ] satisfies NavItem[],
-  cta: { label: "Get in touch", href: "/contact" } satisfies NavItem,
+    { label: "Projects", href: "/#projects", id: "projects" },
+    { label: "Recognition", href: "/#recognition", id: "recognition" },
+    { label: "About", href: "/#about", id: "about" },
+    { label: "Contact", href: "/#contact", id: "contact" },
+  ] satisfies (NavItem & { id: string })[],
+  cta: { label: "Get in touch", href: "/#contact" } satisfies NavItem,
 } as const;
 
 /** Per-page copy, exactly as in the mockups. */
@@ -63,8 +65,8 @@ export const pages = {
     eyebrow: "PADAYON TECH",
     headline: { lead: "Making bad situations into", accent: "profitable solutions." },
     sub: site.sub,
-    primary: { label: "Explore projects", href: "/projects" },
-    secondary: { label: "See Sailo demo", href: featuredProject.url, external: true },
+    primary: { label: "Explore projects", href: "/#projects" },
+    secondary: { label: "Explore PDYN Tech", href: site.facebook, external: true },
   },
   projects: {
     eyebrow: "PROJECTS",
@@ -81,16 +83,33 @@ export const pages = {
     eyebrow: "ABOUT",
     headline: { lead: "Built on one word:", accent: "Padayon." },
     sub: "Padayon means keep going.",
-    blocks: [
-      { label: "MISSION", body: site.tagline },
-      { label: "STUDENT-LED", body: site.positioning },
-      // TEAM block renders site.team joined with " · "
-    ],
+    studentLed: { label: "STUDENT-LED", body: site.positioning },
+    /** Second beat of the About section. Layout: docs/reference/dia-notes-2026-12-18/4-vision-mission.png */
+    visionMission: {
+      eyebrow: "PDYN TECHNOLOGIES",
+      title: "Vision & Mission",
+      vision: {
+        label: "VISION",
+        statement: {
+          lead: "A future where technology helps every Filipino turn hard situations into",
+          accent: "real opportunities.",
+        },
+      },
+      mission: {
+        label: "MISSION",
+        body: "To build practical, purposeful technology that solves real problems for people and communities, making bad situations into profitable solutions.",
+      },
+    },
   },
   contact: {
     eyebrow: "CONTACT",
     headline: { lead: "Let's build the", accent: "next solution." },
     sub: "Tell us about the problem. We'll keep going from there.",
+    channels: [
+      { label: "EMAIL", value: site.email, href: `mailto:${site.email}`, icon: "mail" },
+      { label: "LOCATION", value: site.location, icon: "pin" },
+      { label: "FACEBOOK", value: site.facebookLabel, href: site.facebook, external: true, icon: "facebook" },
+    ],
     submit: "Send message",
     success: "Message sent. We'll get back to you soon.",
   },

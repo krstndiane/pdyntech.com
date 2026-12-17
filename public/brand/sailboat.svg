@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none" role="img" aria-label="Sailboat line art">
+  <g stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M366 76 C330 206 244 308 140 374 L366 374 Z"/>
+    <path d="M410 122 C474 204 516 286 528 374 L410 374 Z"/>
+    <path d="M98 434 C206 384 294 400 380 440 C470 482 580 470 702 402 C628 488 530 522 424 510 C316 498 202 472 98 434 Z"/>
+    <path d="M132 542 Q194 522 256 542 T380 542 T504 542 T668 542"/>
+    <path d="M210 572 Q262 556 314 572 T418 572 T522 572 T592 572"/>
+  </g>
+</svg>
