@@ -22,7 +22,7 @@ export function About() {
 
         <div className="mt-6 grid gap-10 lg:grid-cols-[46%_1fr] lg:gap-12">
           <Reveal>
-            <Card className="flex items-center gap-3 p-3 sm:p-6 sm:gap-8 xl:gap-10">
+            <Card className="flex items-center gap-3 p-3 sm:gap-8 sm:p-6 xl:gap-10">
               <LogoMark size={112} />
               <div className="min-w-0">
                 <h3 className="font-sans text-xl font-semibold sm:text-2xl xl:text-[1.75rem]">{founder.name}</h3>
@@ -57,7 +57,7 @@ function VisionMission() {
   return (
     <div data-vision className="relative isolate overflow-clip py-20 lg:py-32">
       <div aria-hidden="true" className="bg-hero absolute inset-0 -z-10 opacity-50 mask-y-from-65%"
-        style={{ backgroundPosition: "left 150% center, left top", backgroundSize: "70% 120%, 100% 100%", backgroundRepeat: "no-repeat" }} />
+        style={{ backgroundPosition: "left 130% center, left top", backgroundSize: "70% 120%, 100% 100%", backgroundRepeat: "no-repeat" }} />
       <Container wide>
         <Eyebrow>{eyebrow}</Eyebrow>
         <h3 className="mt-9 font-display text-[clamp(2.625rem,6vw,5rem)] leading-none font-extrabold tracking-tight">
@@ -66,7 +66,7 @@ function VisionMission() {
 
         <div className="mt-14">
           <Eyebrow className="[&>span]:w-6">{vision.label}</Eyebrow>
-          <p className="mt-4 max-w-[24em] font-display text-[clamp(1.5rem,3vw,2.25rem)] leading-[1.14] font-bold tracking-tight">
+          <p className="mt-4 max-w-[21em] text-balance font-display text-[clamp(1.5rem,3vw,2.25rem)] leading-[1.14] font-bold tracking-tight">
             <span className="sr-only">{lead} {accent}</span>
             <span aria-hidden="true">
               {[...words, ...accent.split(" ")].map((word, index) => (
@@ -80,7 +80,7 @@ function VisionMission() {
         <div className="mt-12">
           <Eyebrow className="[&>span]:w-6">{mission.label}</Eyebrow>
           <Reveal>
-            <p className="mt-4 max-w-[36em] text-lg leading-relaxed text-muted lg:text-2xl">{mission.body}</p>
+            <p className="mt-4 max-w-[31em] text-lg leading-relaxed text-muted lg:text-2xl">{mission.body}</p>
           </Reveal>
         </div>
       </Container>

@@ -29,6 +29,7 @@ function useScrollBeats() {
     let distance = 1;
     let disposed = false;
     const stopIntro = reduced.matches ? null : entrance();
+    const desktop = matchMedia("(min-width: 1024px)");
 
     function render() {
       frame = 0;
@@ -80,6 +81,7 @@ function useScrollBeats() {
     for (const { el } of elements) resize.observe(el);
     reset();
     document.fonts.ready.then(measure);
+    desktop.addEventListener("change", reset);
     reduced.addEventListener("change", reset);
     window.addEventListener("scroll", request, { passive: true });
     window.addEventListener("resize", measure);
@@ -90,6 +92,7 @@ function useScrollBeats() {
       resize.disconnect();
       cancelAnimationFrame(frame);
       html.removeAttribute("data-scroll-ready");
+      desktop.removeEventListener("change", reset);
       reduced.removeEventListener("change", reset);
       window.removeEventListener("scroll", request);
       window.removeEventListener("resize", measure);

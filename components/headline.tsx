@@ -10,17 +10,21 @@ const sizes = {
 type HeadlineProps = HeadlineCopy & { size?: keyof typeof sizes };
 
 export function Headline({ lead, accent, size = "default" }: HeadlineProps) {
-  // The Home line break falls one word before the color changes.
-  const split = size === "home" ? lead.lastIndexOf(" ") : lead.length;
-
-  const Tag = size === "home" ? "h1" : "h2";
+  const classes = `mt-5 font-display ${sizes[size]} leading-[1.07] font-extrabold tracking-[-0.03em] text-fg`;
+  if (size === "home") {
+    // Keep both lines in the same text block for the first paint.
+    const split = lead.lastIndexOf(" ");
+    return (
+      <h1 tabIndex={-1} className={classes}>
+        <span data-rise>{lead.slice(0, split)}</span><br />
+        <span data-rise>{lead.slice(split + 1)} <span className="text-accent">{accent}</span></span>
+      </h1>
+    );
+  }
   return (
-    <Tag tabIndex={-1} className={`mt-5 font-display ${sizes[size]} leading-[1.07] font-extrabold tracking-[-0.03em] text-fg`}>
-      <span className="block" data-rise={size === "home" || undefined}>{lead.slice(0, split)}</span>{" "}
-      <span className="block" data-rise={size === "home" || undefined}>
-        {lead.slice(split).trimStart()}{size === "home" && " "}
-        <span className="inline-block text-accent" data-beat data-accent>{accent}</span>
-      </span>
-    </Tag>
+    <h2 tabIndex={-1} className={classes}>
+      {lead}<br />
+      <span className="inline-block text-accent" data-beat data-accent>{accent}</span>
+    </h2>
   );
 }
