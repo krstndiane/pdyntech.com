@@ -21,33 +21,37 @@ export default function ContactPage() {
   return (
     <main className="relative isolate flex-1">
       <HeroBackground />
-      <Container wide className="relative py-10 lg:pt-8 lg:pb-14">
+      <Container wide className="relative py-10 lg:pb-5">
         <Eyebrow>{copy.eyebrow}</Eyebrow>
         <Headline {...copy.headline} />
-        <p className="mt-5 max-w-3xl text-lg text-muted md:text-xl">{copy.sub}</p>
+        <p className="mt-3 text-lg text-muted md:text-xl xl:text-2xl">{copy.sub}</p>
 
-        <div className="mt-10 grid gap-9 md:grid-cols-[0.8fr_1.2fr] md:gap-14">
-          <Reveal className="space-y-7 md:pt-3">
-            {details.map((detail) => (
-              <div key={detail.label} className="flex items-center gap-4">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-input border border-line bg-surface text-fg">
-                  <ContactIcon name={detail.icon} />
+        <div className="mt-5 grid gap-8 md:grid-cols-[minmax(18rem,35%)_1fr] md:gap-6">
+          <Reveal>
+            <dl className="space-y-6 md:pt-6 lg:space-y-9">
+              {details.map((detail) => (
+                <div key={detail.label} className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 font-mono">
+                  <dt className="contents">
+                    <span className="row-span-2 grid size-12 place-items-center rounded-input border border-line bg-surface">
+                      <ContactIcon name={detail.icon} />
+                    </span>
+                    <span className="text-sm tracking-[0.16em] lg:text-base">{detail.label}</span>
+                  </dt>
+                  <dd className="min-w-0 text-sm text-fg/85 lg:text-base xl:text-lg">
+                    {detail.href ? (
+                      <a
+                        href={detail.href}
+                        target={detail.icon === "web" ? "_blank" : undefined}
+                        rel={detail.icon === "web" ? "noopener noreferrer" : undefined}
+                        className="break-words transition-colors hover:text-accent"
+                      >
+                        {detail.value}
+                      </a>
+                    ) : detail.value}
+                  </dd>
                 </div>
-                <div className="min-w-0">
-                  <p className="font-mono text-xs tracking-[0.18em] text-fg">{detail.label}</p>
-                  {detail.href ? (
-                    <a
-                      href={detail.href}
-                      target={detail.label === "WEB" ? "_blank" : undefined}
-                      rel={detail.label === "WEB" ? "noopener noreferrer" : undefined}
-                      className="mt-1 block break-words font-mono text-sm text-muted transition-colors hover:text-accent md:text-base"
-                    >
-                      {detail.value}
-                    </a>
-                  ) : <p className="mt-1 font-mono text-sm text-muted md:text-base">{detail.value}</p>}
-                </div>
-              </div>
-            ))}
+              ))}
+            </dl>
           </Reveal>
 
           <Reveal>
