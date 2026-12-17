@@ -1,4 +1,4 @@
-type ContactIconName = "email" | "location" | "web";
+type ContactIconName = "mail" | "pin" | "facebook";
 
 export function ContactIcon({ name }: { name: ContactIconName }) {
   const shared = {
@@ -14,18 +14,15 @@ export function ContactIcon({ name }: { name: ContactIconName }) {
 
   return (
     <svg viewBox="0 0 24 24" {...shared}>
-      {name === "email" ? <path d="M3 5h18v14H3zM3 6l9 7 9-7" /> : null}
-      {name === "location" ? (
+      {name === "mail" ? <path d="M3 5h18v14H3zM3 6l9 7 9-7" /> : null}
+      {name === "pin" ? (
         <>
           <path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0Z" />
           <circle cx="12" cy="10" r="2.5" />
         </>
       ) : null}
-      {name === "web" ? (
-        <>
-          <circle cx="12" cy="12" r="9" />
-          <path d="M3.5 9h17M3.5 15h17M12 3c2.5 2.4 3.8 5.4 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.4-3.8-9S9.5 5.4 12 3Z" />
-        </>
+      {name === "facebook" ? (
+        <path d="M14 22V13h3l.5-3H14V8c0-1 .5-2 2-2h2V3h-3c-3 0-5 2-5 5v2H7v3h3v9" />
       ) : null}
     </svg>
   );

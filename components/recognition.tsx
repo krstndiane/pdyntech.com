@@ -4,24 +4,21 @@ import { Eyebrow } from "@/components/eyebrow";
 import { HeroBackground } from "@/components/hero-background";
 import { Headline } from "@/components/headline";
 import { Reveal } from "@/components/motion";
-import { SailboatWatermark } from "@/components/sailboat-watermark";
+import Image from "next/image";
 import { featuredProject, recognitionExtras } from "@/content/projects";
 import { pages } from "@/content/site";
-import { pageMetadata } from "@/lib/server/seo";
 
-export const metadata = pageMetadata({ title: "Recognition", path: "/recognition" });
-
-export default function RecognitionPage() {
+export function Recognition() {
   const copy = pages.recognition;
   const award = featuredProject.award;
   const stats = award?.detail?.split(", ") ?? [];
 
   return (
-    <main className="relative isolate flex-1">
+    <section id="recognition" className="relative isolate scroll-mt-(--nav-h) py-10 lg:py-16">
       <HeroBackground />
       <Container wide className="relative py-10 lg:pt-16 lg:pb-12">
-        <div aria-hidden className="pointer-events-none absolute top-28 right-[6%] hidden w-1/4 opacity-25 md:block">
-          <SailboatWatermark />
+        <div aria-hidden className="pointer-events-none absolute top-14 right-0 w-1/2 opacity-10 md:top-24 md:right-[3%] md:w-[35%] md:opacity-20">
+          <Image src="/brand/sailboat.svg" width={800} height={600} sizes="(min-width: 768px) 35vw, 50vw" alt="" />
         </div>
         <div className="relative md:max-w-[64%]">
           <Eyebrow>{copy.eyebrow}</Eyebrow>
@@ -73,6 +70,6 @@ export default function RecognitionPage() {
           </section>
         </Reveal>
       </Container>
-    </main>
+    </section>
   );
 }

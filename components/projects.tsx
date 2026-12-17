@@ -3,19 +3,16 @@ import { Container } from "@/components/container";
 import { Eyebrow } from "@/components/eyebrow";
 import { HeroBackground } from "@/components/hero-background";
 import { Headline } from "@/components/headline";
-import { ProjectIcon } from "@/components/project-icon";
-import { ProjectShowcase, Reveal } from "@/components/motion";
+import Image from "next/image";
+import { Reveal } from "@/components/motion";
 import { pages } from "@/content/site";
 import { projects } from "@/content/projects";
-import { pageMetadata } from "@/lib/server/seo";
 
-export const metadata = pageMetadata({ title: "Projects", path: "/projects" });
-
-export default function ProjectsPage() {
+export function Projects() {
   const copy = pages.projects;
 
   return (
-    <main className="relative isolate flex-1">
+    <section id="projects" className="relative isolate scroll-mt-(--nav-h) py-10 lg:py-16">
       <HeroBackground />
       <Container wide className="relative py-10 lg:pt-8 lg:pb-14">
         <Eyebrow>{copy.eyebrow}</Eyebrow>
@@ -26,10 +23,11 @@ export default function ProjectsPage() {
           {projects.map((project, index) => (
             <Reveal key={project.slug} delay={index * 80}>
               <Card featured={project.featured} className="flex h-full gap-4 p-4 font-mono lg:gap-5 lg:p-5">
-                <ProjectIcon name={project.icon} className="size-10 shrink-0 text-fg lg:size-14" />
+                <Image src={project.logo} alt="" width={44} height={44} sizes="44px"
+                  className={`size-11 shrink-0 rounded-mark object-contain ${project.featured ? "bg-fg p-1" : ""}`} />
                 <div className="flex min-w-0 flex-1 flex-col">
                   <p className="text-xs tracking-[0.14em] text-fg lg:text-sm">{project.category}</p>
-                  <h2 className="mt-1 text-2xl font-medium lg:text-3xl">{project.name}</h2>
+                  <h3 className="mt-1 text-2xl font-medium lg:text-3xl">{project.name}</h3>
                   <p className="mt-1 max-w-[44ch] text-sm leading-snug text-fg/85 lg:text-base">{project.summary}</p>
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
                     <a
@@ -52,12 +50,7 @@ export default function ProjectsPage() {
           ))}
         </section>
 
-        <section aria-label="Project showcase" className="mt-16">
-          <Reveal>
-            <ProjectShowcase projects={projects} />
-          </Reveal>
-        </section>
       </Container>
-    </main>
+    </section>
   );
 }

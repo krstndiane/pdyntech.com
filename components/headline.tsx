@@ -14,13 +14,14 @@ export function Headline({ lead, accent, size = "default" }: HeadlineProps) {
   // The Home line break falls one word before the color changes.
   const split = size === "home" ? lead.lastIndexOf(" ") : lead.length;
 
+  const Tag = size === "home" ? "h1" : "h2";
   return (
-    <h1 className={`mt-5 font-display ${sizes[size]} leading-[1.07] font-extrabold tracking-[-0.03em] text-fg`}>
+    <Tag tabIndex={-1} id={size === "projects" ? "projects-title" : undefined} className={`mt-5 font-display ${sizes[size]} leading-[1.07] font-extrabold tracking-[-0.03em] text-fg`}>
       {lead.slice(0, split)}{" "}
       <span className="block">
         {lead.slice(split).trimStart()}{size === "home" && " "}
-        <span className="text-accent">{accent}</span>
+        <span className="text-accent" data-accent>{accent}</span>
       </span>
-    </h1>
+    </Tag>
   );
 }
