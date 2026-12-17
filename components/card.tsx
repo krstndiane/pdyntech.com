@@ -5,7 +5,7 @@ type CardProps = HTMLAttributes<HTMLDivElement> & { featured?: boolean };
 export function Card({ featured = false, className = "", ...props }: CardProps) {
   return (
     <div
-      className={`rounded-card border border-line bg-surface p-6 transition duration-300 ease-pdyn hover:-translate-y-0.5 hover:border-line-strong motion-reduce:transform-none motion-reduce:transition-none ${featured ? "border-accent shadow-featured" : ""} ${className}`}
+      className={`rounded-card border bg-surface motion-safe:transition motion-safe:duration-300 motion-safe:ease-pdyn motion-safe:hover:-translate-y-0.5 ${featured ? "border-accent shadow-featured motion-safe:hover:border-accent-hover" : "border-line motion-safe:hover:border-line-strong"} ${className}`}
       {...props}
     />
   );

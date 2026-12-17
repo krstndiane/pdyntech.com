@@ -16,7 +16,7 @@ export default function Home() {
     <main className="relative isolate flex-1 bg-hero">
       <IntroScreen />
       <section className="relative flex min-h-[calc(100svh-4.5rem)] items-center overflow-hidden">
-        <Container width="wide" padding="compact" className="grid min-h-[calc(100svh-4.5rem)] items-center gap-6 py-16 md:py-20 lg:grid-cols-[minmax(0,4fr)_minmax(260px,0.8fr)]">
+        <Container wide className="grid min-h-[calc(100svh-4.5rem)] items-center gap-6 py-16 md:py-20 lg:grid-cols-[minmax(0,4fr)_minmax(260px,0.8fr)]">
           <div className="relative z-10">
             <Eyebrow>{eyebrow}</Eyebrow>
             <Headline lead={headline.lead} accent={headline.accent} breakLeadBeforeLastWord size="home" className="mt-7" />

@@ -2,129 +2,111 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { site } from "@/content/site";
 import { Button } from "./button";
 
-const focusableSelector = 'a[href], button:not([disabled])';
-
 export function SiteNavLinks() {
   const pathname = usePathname();
-  const [openForPath, setOpenForPath] = useState<string | null>(null);
-  const open = openForPath === pathname;
-  const toggleRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const oldOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    panelRef.current?.querySelector<HTMLElement>("button, a[href]")?.focus();
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setOpenForPath(null);
-        toggleRef.current?.focus();
-        return;
-      }
-      if (event.key !== "Tab" || !panelRef.current) return;
-
-      const items = [...panelRef.current.querySelectorAll<HTMLElement>(focusableSelector)];
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last?.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first?.focus();
-      }
-    }
-
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = oldOverflow;
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
 
   return (
     <>
-      <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
-        {site.nav.map((item) => {
-          const active = pathname === item.href;
-          return (
+      <nav aria-label="Primary" className="hidden items-center gap-6 md:flex lg:gap-9">
+        {site.nav.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={pathname === item.href ? "page" : undefined}
+            className="text-sm transition-colors hover:text-accent aria-[current=page]:text-accent lg:text-base"
+          >
+            {item.label}
+          </Link>
+        ))}
+        <Button href={site.cta.href} pill>{site.cta.label}</Button>
+      </nav>
+      <MobileMenu key={pathname} pathname={pathname} />
+    </>
+  );
+}
+
+function MobileMenu({ pathname }: { pathname: string }) {
+  const panel = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const desktop = window.matchMedia("(min-width: 48rem)");
+    const close = () => panel.current?.close();
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, [open]);
+
+  // Keep Tab inside the dialog, including at the browser chrome boundary.
+  function cycleFocus(event: KeyboardEvent<HTMLDialogElement>) {
+    if (event.key !== "Tab") return;
+    const items = event.currentTarget.querySelectorAll<HTMLElement>("button, a[href]");
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (event.target === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  }
+
+  function closeMenu() {
+    panel.current?.close();
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="Open navigation menu"
+        aria-expanded={open}
+        aria-controls="mobile-navigation"
+        onClick={() => {
+          panel.current?.showModal();
+          setOpen(true);
+        }}
+        className="-mr-2 grid size-11 place-items-center md:hidden"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" stroke="currentColor" strokeWidth="2">
+          <path d="M1 5h22M1 12h22M1 19h22" />
+        </svg>
+      </button>
+      <dialog
+        ref={panel}
+        id="mobile-navigation"
+        aria-label="Navigation menu"
+        onClose={() => setOpen(false)}
+        onKeyDown={cycleFocus}
+        className="fixed inset-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-bg px-6 pb-8 text-fg backdrop:bg-bg"
+      >
+        <div className="flex h-18 items-center justify-between border-b border-line">
+          <p className="font-mono text-xs tracking-eyebrow">MENU</p>
+          <button type="button" onClick={closeMenu} aria-label="Close navigation menu" className="-mr-2 grid size-11 place-items-center">
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" stroke="currentColor" strokeWidth="2">
+              <path d="M4 4l16 16M4 20 20 4" />
+            </svg>
+          </button>
+        </div>
+        <nav aria-label="Mobile primary" className="flex flex-col">
+          {site.nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={`font-sans text-sm transition-colors hover:text-accent ${active ? "text-accent" : "text-fg"}`}
+              onClick={closeMenu}
+              aria-current={pathname === item.href ? "page" : undefined}
+              className="border-b border-line py-5 font-display text-2xl font-bold aria-[current=page]:text-accent"
             >
               {item.label}
             </Link>
-          );
-        })}
-        <Button href={site.cta.href} className="min-h-10 rounded-full px-5 py-2 text-sm">
-          {site.cta.label}
-        </Button>
-      </nav>
-
-      <button
-        ref={toggleRef}
-        type="button"
-        aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-        aria-expanded={open}
-        aria-controls="mobile-navigation"
-        onClick={() => setOpenForPath(open ? null : pathname)}
-        className="flex h-11 w-11 items-center justify-center rounded-input text-fg focus-visible:outline-accent md:hidden"
-      >
-        <span className="sr-only">Menu</span>
-        <span aria-hidden className="relative block h-5 w-6">
-          <span className={`absolute left-0 top-1 block h-0.5 w-6 bg-current transition-transform ${open ? "translate-y-2 rotate-45" : ""}`} />
-          <span className={`absolute left-0 top-3 block h-0.5 w-6 bg-current transition-opacity ${open ? "opacity-0" : ""}`} />
-          <span className={`absolute left-0 top-5 block h-0.5 w-6 bg-current transition-transform ${open ? "-translate-y-2 -rotate-45" : ""}`} />
-        </span>
-      </button>
-
-      <div
-        ref={panelRef}
-        id="mobile-navigation"
-        hidden={!open}
-        className="fixed inset-x-0 bottom-0 top-[4.5rem] z-50 overflow-y-auto bg-bg px-6 py-8 md:hidden"
-      >
-        <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col">
-          <div className="mb-8 flex items-center justify-between border-b border-line pb-4">
-            <p className="font-mono text-xs tracking-eyebrow text-muted">MENU</p>
-            <button
-              type="button"
-              onClick={() => setOpenForPath(null)}
-              aria-label="Close navigation menu"
-              className="rounded-input px-3 py-2 font-mono text-xs text-muted hover:text-fg"
-            >
-              Close
-            </button>
-          </div>
-          <nav aria-label="Mobile primary" className="flex flex-col">
-            {site.nav.map((item) => {
-              const active = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`border-b border-line py-5 font-display text-2xl font-bold ${active ? "text-accent" : "text-fg"}`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-          <Button href={site.cta.href} onClick={() => setOpenForPath(null)} className="mt-8 w-full">
+          ))}
+          <Button href={site.cta.href} onClick={closeMenu} className="mt-8">
             {site.cta.label}
           </Button>
-        </div>
-      </div>
+        </nav>
+      </dialog>
     </>
   );
 }

@@ -9,7 +9,7 @@ export const metadata = rootMetadata;
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${fontVariables} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-bg font-sans text-fg">
+      <body className="flex min-h-full flex-col bg-bg has-[dialog:modal]:overflow-hidden font-sans text-fg">
         <SiteNav />
         {children}
         <SiteFooter />
