@@ -1,0 +1,112 @@
+/*
+ * PDYN Technologies — theme tokens (single source of truth).
+ * Owner: lead only. Other agents read these tokens; never edit this file.
+ * Source: docs/BRAND.md §3–5 and docs/reference/PDYN-Tech-Website-Mockups.pdf.
+ *
+ * Tailwind v4 is configured CSS-first: everything under @theme becomes a
+ * utility (bg-bg, text-accent, border-line, font-display, rounded-card, ...).
+ * Raw CSS variables live in :root (--pdyn-*) for motion code / inline styles.
+ */
+
+:root {
+  /* Color */
+  --pdyn-bg: #0a0a0a;
+  --pdyn-void: #050506; /* deepest black, hero centres */
+  --pdyn-surface: #121212; /* cards, inputs */
+  --pdyn-surface-2: #181818; /* hover / raised */
+  --pdyn-line: rgb(255 255 255 / 0.1); /* card + input borders */
+  --pdyn-line-strong: rgb(255 255 255 / 0.22);
+  --pdyn-fg: #ffffff;
+  --pdyn-muted: #a3a3a3; /* sub-copy, labels */
+  --pdyn-subtle: #6b6b6b;
+  --pdyn-accent: #f26a0f; /* the only accent: CTAs, headline payoff, active nav, eyebrow rule */
+  --pdyn-accent-hover: #ff7a1f;
+  --pdyn-accent-soft: rgb(242 106 15 / 0.12);
+  /* Text/icons on an orange fill. Ink, not white: white on #F26A0F is ~3:1 and fails AA. */
+  --pdyn-on-accent: #0a0a0a;
+  --pdyn-silver: #9d9d9e; /* cool counter-light in gradients only */
+
+  /* Glows: soft, large, off-center — never a hard block. */
+  --pdyn-glow: radial-gradient(
+    closest-side,
+    rgb(242 106 15 / 0.75),
+    rgb(228 93 0 / 0.35) 45%,
+    rgb(113 50 6 / 0.12) 70%,
+    transparent 100%
+  );
+  /* Signature hero background: orange bloom upper-right + silver glint top-left. */
+  --pdyn-hero-bg:
+    radial-gradient(55% 75% at 92% 28%, rgb(242 106 15 / 0.95) 0%, rgb(228 93 0 / 0.6) 22%, rgb(113 50 6 / 0.35) 50%, transparent 74%),
+    radial-gradient(28% 40% at 0% 0%, rgb(157 157 158 / 0.35) 0%, rgb(30 30 30 / 0.4) 55%, transparent 100%),
+    var(--pdyn-bg);
+
+  /* Shadows */
+  --pdyn-shadow-lift: 0 12px 32px rgb(0 0 0 / 0.45); /* under the logo tile on glows */
+  --pdyn-shadow-glow: 0 0 96px 24px rgb(242 106 15 / 0.35); /* halo behind a hero element */
+  --pdyn-shadow-featured: 0 0 0 1px rgb(242 106 15 / 0.9), inset 0 0 48px rgb(242 106 15 / 0.12),
+    0 0 32px rgb(242 106 15 / 0.18); /* Sailo card: orange border + soft inner glow */
+
+  /* Shape */
+  --pdyn-radius-input: 6px;
+  --pdyn-radius-button: 8px;
+  --pdyn-radius-card: 12px;
+  --pdyn-radius-panel: 24px;
+  --pdyn-radius-mark: 21%; /* logo / icon tile corners */
+
+  /* Eyebrow: short orange rule + tracked mono label */
+  --pdyn-eyebrow-rule: 40px;
+  --pdyn-eyebrow-tracking: 0.3em;
+
+  /* Motion */
+  --pdyn-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --pdyn-duration: 300ms;
+}
+
+@theme inline {
+  --color-bg: var(--pdyn-bg);
+  --color-void: var(--pdyn-void);
+  --color-surface: var(--pdyn-surface);
+  --color-surface-2: var(--pdyn-surface-2);
+  --color-line: var(--pdyn-line);
+  --color-line-strong: var(--pdyn-line-strong);
+  --color-fg: var(--pdyn-fg);
+  --color-muted: var(--pdyn-muted);
+  --color-subtle: var(--pdyn-subtle);
+  --color-accent: var(--pdyn-accent);
+  --color-accent-hover: var(--pdyn-accent-hover);
+  --color-accent-soft: var(--pdyn-accent-soft);
+  --color-on-accent: var(--pdyn-on-accent);
+  --color-silver: var(--pdyn-silver);
+
+  /* Fonts are loaded with next/font in app/fonts.ts */
+  --font-display: var(--font-unbounded), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --radius-input: var(--pdyn-radius-input);
+  --radius-button: var(--pdyn-radius-button);
+  --radius-card: var(--pdyn-radius-card);
+  --radius-panel: var(--pdyn-radius-panel);
+  --radius-mark: var(--pdyn-radius-mark);
+
+  --shadow-lift: var(--pdyn-shadow-lift);
+  --shadow-glow: var(--pdyn-shadow-glow);
+  --shadow-featured: var(--pdyn-shadow-featured);
+
+  --tracking-eyebrow: var(--pdyn-eyebrow-tracking);
+  --ease-pdyn: var(--pdyn-ease-out);
+
+  --animate-breathe: pdyn-breathe 8s ease-in-out infinite;
+
+  @keyframes pdyn-breathe {
+    0%,
+    100% {
+      opacity: 0.85;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+  }
+}

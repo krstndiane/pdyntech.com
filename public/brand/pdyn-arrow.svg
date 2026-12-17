@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="114 170 354 212" fill="none">
+  <!-- The PDYN arrow alone (no tile), same geometry as pdyn-mark.svg. Uses currentColor. -->
+  <path id="shaft" d="M138.5 226 L261.5 376 L437.5 199.5" stroke="currentColor" stroke-width="48" stroke-linejoin="miter" stroke-miterlimit="4"/>
+  <path id="head" d="M305 199.5 H437.5 V330" stroke="currentColor" stroke-width="48" stroke-linejoin="miter" stroke-miterlimit="4"/>
+</svg>

@@ -1,0 +1,40 @@
+@import "tailwindcss";
+@import "./theme.css";
+
+html {
+  background: var(--pdyn-bg);
+  color-scheme: dark;
+}
+
+body {
+  background: var(--pdyn-bg);
+  color: var(--pdyn-fg);
+}
+
+::selection {
+  background: var(--pdyn-accent);
+  color: var(--pdyn-on-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--pdyn-accent);
+  outline-offset: 2px;
+}
+
+@layer utilities {
+  /* Orange radial glow blob. Position with absolute + size utilities. */
+  .bg-glow {
+    background: var(--pdyn-glow);
+  }
+
+  /* Full signature hero background (orange bloom upper-right, silver glint top-left). */
+  .bg-hero {
+    background: var(--pdyn-hero-bg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-breathe {
+    animation: none;
+  }
+}

@@ -1,0 +1,59 @@
+{"name": "PDYN Technologies", "version": 1,
+"color": {"themes": [{"id": "dark", "name": "Dark (primary)"}, {"id": "light", "name": "Light"}],
+ "tokens": [
+  {"name": "orange-500", "value": "#ff6a00", "usage": "PDYN Orange. The brand's core hue: eyebrow rules, the hot centre of gradients, primary button fill. Put ink-900 text on it, never white (white on it is 2.9:1)."},
+  {"name": "orange-400", "value": "#ff8a1f", "usage": "Accent text on dark grounds, e.g. the payoff phrase of a headline ('profitable solutions.'). 8.4:1 on ink-900."},
+  {"name": "orange-600", "value": "#e45d00", "usage": "Gradient mid-stop between orange-500 and orange-700; hover state of orange-500 fills."},
+  {"name": "orange-700", "value": "#b64d03", "usage": "Rust. Outer gradient stop; accent text on light grounds (4.9:1 on paper)."},
+  {"name": "orange-800", "value": "#713206", "usage": "Umber. Where the orange glow fades into black."},
+  {"name": "orange-900", "value": "#3f1d07", "usage": "Ember. The last warm tint before ink; subtle warm panels on dark."},
+  {"name": "ink-950", "value": "#050506", "usage": "Void. The deepest black at the centre of hero backgrounds."},
+  {"name": "ink-900", "value": "#0a0a0b", "usage": "Ink. Default dark ground, the arrow inside the mark, text on orange."},
+  {"name": "ink-800", "value": "#1e1e1e", "usage": "Graphite. Where the silver corner glow meets black."},
+  {"name": "silver-400", "value": "#9d9d9e", "usage": "Silver glow. The cool light in opposite corners of gradients; never body text on light grounds."},
+  {"name": "white", "value": "#ffffff", "usage": "The mark tile, the PDYN wordmark and headlines on dark."},
+  {"name": "paper", "value": "#faf7f3", "usage": "Warm off-white ground for light layouts and documents."},
+  {"name": "bg", "value": {"dark": "{ink-900}", "light": "{paper}"}, "usage": "Page background."},
+  {"name": "surface", "value": {"dark": "#161617", "light": "#ffffff"}, "usage": "Cards and panels sitting on bg."},
+  {"name": "fg", "value": {"dark": "{white}", "light": "{ink-900}"}, "usage": "Primary text and headlines on bg and surface."},
+  {"name": "fg-muted", "value": {"dark": "#a3a3a8", "light": "#6b6b6e"}, "usage": "Secondary text, captions, taglines on bg and surface (7.2:1 dark, 5:1 light)."},
+  {"name": "accent", "value": {"dark": "{orange-400}", "light": "{orange-700}"}, "usage": "Highlighted words, links and the payoff phrase in headlines on bg."},
+  {"name": "brand", "value": "{orange-500}", "usage": "Brand fills: primary buttons, eyebrow rules, focus rings, chart lead series."},
+  {"name": "on-brand", "value": "{ink-900}", "usage": "Text and icons placed on brand (6.9:1)."},
+  {"name": "border", "value": {"dark": "#2a2a2c", "light": "#e6e0d8"}, "usage": "Hairlines and card outlines on bg."}
+ ]},
+"type": {"fonts": [],
+ "families": {"display": "\"Unbounded\", \"Archivo\", system-ui, sans-serif", "sans": "\"Archivo\", system-ui, sans-serif", "mono": "\"JetBrains Mono\", ui-monospace, monospace"},
+ "groups": [
+  {"name": "Display", "family": "display", "styles": [
+   {"name": "hero", "fontSize": "72px", "lineHeight": 0.95, "fontWeight": 800, "letterSpacing": "-0.02em", "sample": "Making bad situations into profitable solutions.", "usage": "One per page or slide. Last phrase in accent."},
+   {"name": "h1", "fontSize": "48px", "lineHeight": 1, "fontWeight": 800, "letterSpacing": "-0.015em", "sample": "Padayon Tech"},
+   {"name": "h2", "fontSize": "32px", "lineHeight": 1.1, "fontWeight": 700, "sample": "What we build"}]},
+  {"name": "Text", "family": "sans", "styles": [
+   {"name": "lead", "fontSize": "20px", "lineHeight": "30px", "fontWeight": 400, "sample": "Software that turns problems into revenue."},
+   {"name": "body", "fontSize": "16px", "lineHeight": "24px", "fontWeight": 400, "sample": "We build practical tools for small businesses and communities."},
+   {"name": "small", "fontSize": "14px", "lineHeight": "20px", "fontWeight": 400, "sample": "Caption and helper text."}]},
+  {"name": "Labels", "family": "mono", "styles": [
+   {"name": "eyebrow", "fontSize": "14px", "lineHeight": "20px", "fontWeight": 500, "letterSpacing": "0.4em", "sample": "PADAYON TECH", "usage": "Uppercase, after a 64px brand rule."},
+   {"name": "wordmark-sub", "family": "sans", "fontSize": "12px", "lineHeight": "16px", "fontWeight": 800, "letterSpacing": "0.55em", "sample": "TECHNOLOGIES", "usage": "Only under the PDYN wordmark."}]}
+ ]},
+"spacing": {"tokens": [
+  {"name": "space-1", "value": "4px", "usage": "Icon-to-label nudges."},
+  {"name": "space-2", "value": "8px", "usage": "Tight gaps inside controls."},
+  {"name": "space-3", "value": "12px", "usage": "Button vertical padding."},
+  {"name": "space-4", "value": "16px", "usage": "Default gap; card inner rhythm."},
+  {"name": "space-6", "value": "24px", "usage": "Button horizontal padding; card padding."},
+  {"name": "space-8", "value": "32px", "usage": "Gap between eyebrow and headline."},
+  {"name": "space-12", "value": "48px", "usage": "Section padding on mobile."},
+  {"name": "space-16", "value": "64px", "usage": "Eyebrow rule length; section padding on desktop."},
+  {"name": "space-24", "value": "96px", "usage": "Hero margins."}]},
+"radius": {"tokens": [
+  {"name": "radius-sm", "value": "6px", "usage": "Inputs, tags."},
+  {"name": "radius-md", "value": "12px", "usage": "Buttons, cards."},
+  {"name": "radius-lg", "value": "24px", "usage": "Large panels, image frames."},
+  {"name": "radius-mark", "value": "21%", "usage": "The app-tile corner of the PDYN mark: 21% of the tile's side. Use for any icon tile."},
+  {"name": "radius-pill", "value": "9999px", "usage": "Chips and status pills."}]},
+"shadow": {"tokens": [
+  {"name": "shadow-lift", "value": "0 12px 32px rgba(0, 0, 0, 0.45)", "usage": "The soft drop under the mark tile and wordmark on gradients."},
+  {"name": "shadow-glow", "value": "0 0 96px 24px rgba(255, 106, 0, 0.35)", "usage": "Orange halo behind a hero element on ink."}]}
+}
