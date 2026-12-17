@@ -6,7 +6,7 @@ type LogoMarkProps = { size?: "nav" | "card" | "hero"; className?: string };
 export function LogoMark({ size = "nav", className = "" }: LogoMarkProps) {
   const dimensions = {
     nav: "h-10 w-10",
-    card: "size-20 sm:size-28 md:size-20 lg:size-24 xl:size-32",
+    card: "size-20 sm:size-28 lg:size-24 xl:size-32",
     hero: "size-36 rounded-mark shadow-lift sm:size-44 lg:size-[clamp(9rem,13vw,11.5rem)]",
   }[size];
 
