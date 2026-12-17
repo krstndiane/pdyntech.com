@@ -2,7 +2,7 @@ import { Card } from "@/components/card";
 import { Container } from "@/components/container";
 import { Eyebrow } from "@/components/eyebrow";
 import { HeroBackground } from "@/components/hero-background";
-import { Headline } from "@/components/headline";
+import { ProjectStage } from "./project-stage";
 import Image from "next/image";
 import { Reveal } from "@/components/motion";
 import { pages } from "@/content/site";
@@ -12,14 +12,16 @@ export function Projects() {
   const copy = pages.projects;
 
   return (
-    <section id="projects" className="relative isolate scroll-mt-(--nav-h) py-10 lg:py-16">
+    <section id="projects" aria-labelledby="projects-title" className="relative isolate scroll-mt-(--nav-h) py-10 lg:py-16">
       <HeroBackground />
       <Container wide className="relative py-10 lg:pt-8 lg:pb-14">
         <Eyebrow>{copy.eyebrow}</Eyebrow>
-        <Headline {...copy.headline} size="projects" />
         <p className="mt-3 font-mono text-sm leading-relaxed text-muted md:text-base xl:text-xl">{copy.sub}</p>
 
-        <section aria-label={copy.eyebrow} className="mt-5 grid gap-4 md:grid-cols-2">
+      </Container>
+      <ProjectStage />
+      <Container wide>
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
           {projects.map((project, index) => (
             <Reveal key={project.slug} delay={index * 80}>
               <Card featured={project.featured} className="flex h-full gap-4 p-4 font-mono lg:gap-5 lg:p-5">
@@ -48,8 +50,7 @@ export function Projects() {
               </Card>
             </Reveal>
           ))}
-        </section>
-
+        </div>
       </Container>
     </section>
   );
