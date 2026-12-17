@@ -8,6 +8,26 @@ import Image from "next/image";
 import { featuredProject, recognitionExtras } from "@/content/projects";
 import { pages } from "@/content/site";
 
+import styles from "./scroll/stats.module.css";
+
+function Stat({ text }: { text: string }) {
+  // Match a standalone quantity, leaving the ordinal placement untouched.
+  const match = /\b(\d+)(\+)?(?!\w)/.exec(text);
+  if (!match) return <span>{text}</span>;
+  const [quantity, number, plus] = match;
+  return (
+    <span className="tabular-nums">
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {text.slice(0, match.index)}
+        <span data-count={number} className={styles.number}>{number}</span>
+        {plus && <span data-plus data-beat>{plus}</span>}
+        {text.slice(match.index + quantity.length)}
+      </span>
+    </span>
+  );
+}
+
 export function Recognition() {
   const copy = pages.recognition;
   const award = featuredProject.award;
@@ -17,7 +37,7 @@ export function Recognition() {
     <section id="recognition" className="relative isolate scroll-mt-(--nav-h) py-10 lg:py-16">
       <HeroBackground />
       <Container wide className="relative py-10 lg:pt-16 lg:pb-12">
-        <div aria-hidden className="pointer-events-none absolute top-14 right-0 w-1/2 opacity-10 md:top-24 md:right-[3%] md:w-[35%] md:opacity-20">
+        <div data-boat data-beat aria-hidden className="pointer-events-none absolute top-14 right-0 w-1/2 opacity-10 md:top-24 md:right-[3%] md:w-[35%] md:opacity-20">
           <Image src="/brand/sailboat.svg" width={800} height={600} sizes="(min-width: 768px) 35vw, 50vw" alt="" />
         </div>
         <div className="relative md:max-w-[64%]">
@@ -27,7 +47,7 @@ export function Recognition() {
             <>
               <p className="mt-4 text-lg text-fg/85 lg:text-2xl xl:text-[1.65rem]">{award.event}</p>
               <div className="mt-6 flex flex-wrap gap-x-12 gap-y-2 font-mono text-sm text-fg lg:text-xl">
-                {stats.map((stat) => <span key={stat}>{stat}</span>)}
+                {stats.map((stat) => <Stat key={stat} text={stat} />)}
               </div>
               <p className="mt-5 max-w-[24em] text-base leading-snug text-fg lg:text-xl">{featuredProject.summary}</p>
               <div className="mt-6 flex flex-wrap items-center gap-5 lg:gap-6">
@@ -70,6 +90,9 @@ export function Recognition() {
           </section>
         </Reveal>
       </Container>
+      <div data-band aria-hidden="true" className="mt-14 grid h-[calc(8vw+3rem)] items-center overflow-clip">
+        <div data-beat className="relative -left-[4%] h-7 w-[154%] -rotate-4 bg-fg md:h-12" />
+      </div>
     </section>
   );
 }
