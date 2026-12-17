@@ -2,16 +2,17 @@
 
 import { useEffect } from "react";
 import { watchSections } from "./navigation";
-import { recognition, stripe, wipe } from "./sections";
+import { recognition, stripe, vision, wipe } from "./sections";
 import { stage } from "./stage";
 import { entrance, hero, range } from "./hero";
 
 type Beat = (element: HTMLElement, viewport: number) => (progress: number) => void;
 const beats: [string, Beat][] = [
   ["#top", hero],
-  ["#recognition, #about, #contact", wipe],
+  ["#recognition, [data-founder], #contact", wipe],
   ["#recognition", recognition],
   ["[data-band]", stripe],
+  ["[data-vision]", vision],
   ["[data-pdyn-scroll-stage]", stage],
 ];
 
@@ -69,6 +70,7 @@ function useScrollBeats() {
         el.style.removeProperty("transform");
         el.style.removeProperty("opacity");
         el.style.removeProperty("clip-path");
+        el.style.removeProperty("--unlit");
       });
       measure();
     }

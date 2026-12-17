@@ -1,3 +1,7 @@
+.pin {
+  background: radial-gradient(ellipse at 56% 52%, var(--pdyn-accent-soft), transparent 68%);
+}
+
 .stage h2 {
   font-size: clamp(3rem, 9vw, 9.5rem);
   text-wrap: balance;
@@ -58,6 +62,7 @@
 
   :global([data-scroll-ready]) .pin h2 {
     translate: 0 -13svh;
+    padding-inline: 3%;
   }
 
   :global([data-scroll-ready]) .pin .showcase:has(> ul) + .fallback {
