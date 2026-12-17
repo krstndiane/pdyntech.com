@@ -14,7 +14,7 @@ export function SiteNav() {
         </a>
         <SiteNavLinks />
       </Container>
-      <span data-progress aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-accent" />
+      <span data-progress aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 origin-left [transform:scaleX(0)] bg-accent" />
     </header>
   );
 }
