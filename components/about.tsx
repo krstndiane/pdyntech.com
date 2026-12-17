@@ -1,0 +1,48 @@
+import { Card } from "@/components/card";
+import { Container } from "@/components/container";
+import { Eyebrow } from "@/components/eyebrow";
+import { HeroBackground } from "@/components/hero-background";
+import { Headline } from "@/components/headline";
+import { LogoMark } from "@/components/logo";
+import { Reveal } from "@/components/motion";
+import { pages, site } from "@/content/site";
+
+export function About() {
+  const copy = pages.about;
+  const founder = site.founder;
+  const { studentLed } = copy;
+
+  return (
+    <section id="about" className="relative isolate scroll-mt-(--nav-h) py-10 lg:py-16">
+      <HeroBackground />
+      <Container wide className="relative py-10 lg:pt-8 lg:pb-14">
+        <Eyebrow>{copy.eyebrow}</Eyebrow>
+        <Headline {...copy.headline} size="about" />
+        <p className="mt-3 text-lg text-muted md:text-xl xl:text-[1.65rem]">{copy.sub}</p>
+
+        <div className="mt-6 grid gap-10 lg:grid-cols-[46%_1fr] lg:gap-12">
+          <Reveal>
+            <Card className="flex items-center gap-3 p-3 sm:p-6 sm:gap-8 xl:gap-10">
+              <LogoMark size={112} />
+              <div className="min-w-0">
+                <h3 className="font-sans text-xl font-semibold sm:text-2xl xl:text-[1.75rem]">{founder.name}</h3>
+                {founder.role ? <p className="mt-2 font-mono text-xs uppercase tracking-[0.15em] text-muted sm:text-sm">{founder.role}</p> : null}
+                {founder.descriptors ? (
+                  <p className="mt-3 font-mono text-xs leading-relaxed text-fg sm:text-sm">{founder.descriptors.join(" · ")}</p>
+                ) : null}
+                {founder.affiliation ? <p className="mt-1 font-mono text-xs text-muted sm:text-sm">{founder.affiliation}</p> : null}
+              </div>
+            </Card>
+          </Reveal>
+
+          <Reveal delay={80} className="lg:pt-4">
+            <Eyebrow trailing>{studentLed.label}</Eyebrow>
+            <p className="mt-3 max-w-[48ch] font-mono text-sm leading-relaxed md:text-base xl:text-lg">
+              {studentLed.body}
+            </p>
+          </Reveal>
+        </div>
+      </Container>
+    </section>
+  );
+}
