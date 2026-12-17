@@ -1,0 +1,165 @@
+"use client";
+
+import { useCallback, useId, useLayoutEffect, useRef } from "react";
+import type { Project } from "@/content/projects";
+import { BrowserChrome } from "./project-card";
+import { ProjectIcon } from "./project-icon";
+import styles from "./project-showcase.module.css";
+
+// The active showcase card expanded into a full panel.
+//
+// Native <dialog> + showModal(): top layer, modal focus containment, Escape.
+// The morph is a FLIP on a background "surface" layer (card rect → panel rect,
+// Web Animations API, transform only); the content fades in after it. Closing
+// plays it in reverse. Reduced motion: opens and closes instantly.
+
+const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+function flip(from: DOMRect, to: DOMRect) {
+  const sx = from.width / to.width;
+  const sy = from.height / to.height;
+  return `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${sx}, ${sy})`;
+}
+
+export type ProjectPanelProps = {
+  project: Project;
+  /** The card the panel grows from and shrinks back into. */
+  getOrigin: () => HTMLElement | null;
+  reduced: boolean;
+  /** Called after the close animation; the parent unmounts the panel and restores focus. */
+  onClosed: () => void;
+};
+
+export function ProjectPanel({ project, getOrigin, reduced, onClosed }: ProjectPanelProps) {
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const surfaceRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const closing = useRef(false);
+
+  // Open before paint so there's no frame of the panel at its final size.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    const surface = surfaceRef.current;
+    const content = contentRef.current;
+    if (!dialog || !surface || !content) return;
+    if (!dialog.open) dialog.showModal();
+    const origin = getOrigin()?.getBoundingClientRect();
+    if (reduced || !origin || !surface.animate) return;
+
+    const to = surface.getBoundingClientRect();
+    const grow = surface.animate([{ transform: flip(origin, to) }, { transform: "none" }], {
+      duration: 460,
+      easing: EASE,
+    });
+    const reveal = content.animate(
+      [
+        { opacity: 0, transform: "translate3d(0, 10px, 0)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 280, delay: 220, easing: EASE, fill: "backwards" },
+    );
+    return () => {
+      grow.cancel();
+      reveal.cancel();
+    };
+    // Mount-only: the panel is remounted for each project.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const close = useCallback(() => {
+    const dialog = dialogRef.current;
+    const surface = surfaceRef.current;
+    const content = contentRef.current;
+    if (closing.current || !dialog) return;
+    closing.current = true;
+
+    const done = () => {
+      if (dialog.open) dialog.close();
+      onClosed();
+    };
+    const origin = getOrigin()?.getBoundingClientRect();
+    if (reduced || !origin || !surface || !content || !surface.animate) return done();
+
+    dialog.dataset.closing = "true";
+    content.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: "forwards" });
+    const shrink = surface.animate(
+      [{ transform: "none" }, { transform: flip(origin, surface.getBoundingClientRect()) }],
+      { duration: 340, easing: EASE, fill: "forwards" },
+    );
+    shrink.onfinish = done;
+    shrink.oncancel = done;
+  }, [getOrigin, onClosed, reduced]);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      className={`${styles.panel} fixed inset-0 m-0 h-full max-h-none w-full max-w-none place-items-center overflow-y-auto border-0 bg-transparent p-4 text-fg open:grid sm:p-8`}
+      onCancel={(e) => {
+        e.preventDefault(); // Escape: animate out instead of snapping shut
+        close();
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close(); // click outside the panel
+      }}
+    >
+      <div className="relative w-full max-w-3xl">
+        <div
+          ref={surfaceRef}
+          aria-hidden="true"
+          className={`absolute inset-0 origin-top-left rounded-panel border bg-surface ${
+            project.featured ? "border-transparent shadow-featured" : "border-line shadow-lift"
+          }`}
+        />
+        <div ref={contentRef} className="relative overflow-hidden rounded-panel">
+          <BrowserChrome domain={project.domain} />
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={close}
+            className="absolute top-1.5 right-2 grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+          >
+            <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+
+          <div className="relative p-6 sm:p-10">
+            {project.featured && (
+              <div aria-hidden="true" className="bg-glow pointer-events-none absolute -top-1/3 -right-1/4 size-[70%] opacity-25" />
+            )}
+            <div className="relative grid size-14 place-items-center rounded-card border border-line bg-surface-2">
+              <ProjectIcon icon={project.icon} className="size-7" />
+            </div>
+            <p className="relative mt-8 font-mono text-xs tracking-eyebrow text-muted">{project.category}</p>
+            <h2 id={titleId} className="relative mt-3 font-display text-4xl font-bold sm:text-6xl">
+              {project.name}
+            </h2>
+            <p className="relative mt-4 max-w-xl text-lg text-muted">{project.summary}</p>
+
+            {project.award && (
+              <dl className="relative mt-8 rounded-card border border-line px-4 py-3 font-mono text-xs tracking-[0.12em] uppercase">
+                <dt className="sr-only">Recognition</dt>
+                <dd className="text-fg">
+                  {[project.award.placement, project.award.event].filter(Boolean).join(" · ")}
+                </dd>
+                {project.award.detail && <dd className="mt-1 text-muted">{project.award.detail}</dd>}
+              </dl>
+            )}
+
+            <a
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative mt-8 inline-flex items-center gap-2 rounded-button bg-accent px-5 py-3 font-medium text-on-accent transition-colors hover:bg-accent-hover"
+            >
+              Visit {project.domain} <span aria-hidden="true">↗</span>
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  );
+}

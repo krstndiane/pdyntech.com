@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { Project } from "@/content/projects";
 import { ProjectCardFace } from "./project-card";
+import { ProjectPanel } from "./project-panel";
 import styles from "./project-showcase.module.css";
 
 // 3D carousel of tilted perspective cards (sybiome.com feel, in black + orange).
@@ -79,6 +80,7 @@ type Sim = {
   hover: boolean;
   focus: boolean;
   paused: boolean;
+  open: boolean;
   dragging: boolean;
   /** Pointer travelled past the drag threshold: swallow the click that follows. */
   moved: boolean;
@@ -95,6 +97,8 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
   const rootRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [openIdx, setOpenIdx] = useState<number | null>(null);
   const sim = useRef<Sim>({
     pos: 0,
     vel: 0,
@@ -105,6 +109,7 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
     hover: false,
     focus: false,
     paused: false,
+    open: false,
     dragging: false,
     moved: false,
   });
@@ -128,7 +133,7 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
       last = now;
       s.t += dt;
 
-      const holding = s.hover || s.focus || s.paused || s.dragging;
+      const holding = s.hover || s.focus || s.paused || s.open || s.dragging;
       if (holding) {
         s.idle = 0;
       } else if ((s.idle += dt) >= AUTO_ADVANCE_S) {
@@ -139,6 +144,12 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
       if (!s.dragging) {
         s.vel += (SPRING_K * (s.target - s.pos) - SPRING_C * s.vel) * dt;
         s.pos += s.vel * dt;
+      }
+
+      // Panel open: freeze the stage behind it (nothing visible to animate).
+      if (s.open) {
+        raf = requestAnimationFrame(frame);
+        return;
       }
 
       const mobile = mobileMq.matches;
@@ -202,10 +213,31 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
     [n],
   );
 
+  // ---- Expand panel -----------------------------------------------------------
+  const openPanel = (i: number) => {
+    sim.current.open = true;
+    // The panel grows out of this card; hide it so the morph reads as one object.
+    if (!reduced) cardRefs.current[i]?.style.setProperty("opacity", "0");
+    setOpenIdx(i);
+  };
+
+  const getOrigin = useCallback(
+    () => (openIdx === null ? null : cardRefs.current[openIdx]),
+    [openIdx],
+  );
+
+  const onPanelClosed = useCallback(() => {
+    const card = openIdx === null ? null : cardRefs.current[openIdx];
+    card?.style.removeProperty("opacity");
+    sim.current.open = false;
+    setOpenIdx(null);
+    card?.focus({ preventScroll: true });
+  }, [openIdx]);
+
   const onCardClick = (i: number) => {
     if (sim.current.moved) return;
-    if (reduced) return;
-    if (i !== sim.current.active) goTo(i);
+    if (reduced || i === sim.current.active) openPanel(i);
+    else goTo(i);
   };
 
   // ---- Drag / swipe with momentum and snap ----------------------------------
@@ -265,7 +297,7 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
 
   // ---- Render ---------------------------------------------------------------
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (reduced) return;
+    if (reduced || openIdx !== null) return;
     if (e.key === "ArrowRight") {
       e.preventDefault();
       step(1);
@@ -344,7 +376,11 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
               style={{ transform: initial.transform, opacity: initial.opacity, zIndex: initial.zIndex }}
             >
               <button
+                ref={(el) => {
+                  cardRefs.current[i] = el;
+                }}
                 type="button"
+                aria-haspopup="dialog"
                 tabIndex={reduced || isActive ? 0 : -1}
                 className="block h-full w-full rounded-card"
                 onClick={() => onCardClick(i)}
@@ -391,6 +427,16 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
           {paused ? <path d="M8 5.5v13l10-6.5z" /> : <path d="M9 6v12M15 6v12" />}
         </CircleButton>
       </div>
+
+      {openIdx !== null && projects[openIdx] && (
+        <ProjectPanel
+          key={`panel-${projects[openIdx].slug}`}
+          project={projects[openIdx]}
+          getOrigin={getOrigin}
+          reduced={reduced}
+          onClosed={onPanelClosed}
+        />
+      )}
     </section>
   );
 }

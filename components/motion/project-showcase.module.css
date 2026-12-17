@@ -76,3 +76,37 @@
     animation: none;
   }
 }
+
+/* ---------- Expanded panel (<dialog>) ---------- */
+
+.panel::backdrop {
+  /* No backdrop-filter: blurring the whole viewport is too costly on phones. */
+  background: color-mix(in srgb, var(--pdyn-void) 86%, transparent);
+  animation: backdrop-in 320ms var(--pdyn-ease-out);
+}
+
+.panel[data-closing="true"]::backdrop {
+  animation: backdrop-out 340ms var(--pdyn-ease-out) forwards;
+}
+
+:global(html):has(.panel[open]) {
+  overflow: hidden;
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel::backdrop {
+    animation: none;
+  }
+}
