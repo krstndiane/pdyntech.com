@@ -19,7 +19,7 @@ export function Headline({ lead, accent, size = "default" }: HeadlineProps) {
       <span className="block" data-rise={size === "home" || undefined}>{lead.slice(0, split)}</span>{" "}
       <span className="block" data-rise={size === "home" || undefined}>
         {lead.slice(split).trimStart()}{size === "home" && " "}
-        <span className="text-accent" data-accent>{accent}</span>
+        <span className="inline-block text-accent" data-beat data-accent>{accent}</span>
       </span>
     </Tag>
   );

@@ -2,12 +2,16 @@
 
 import { useEffect } from "react";
 import { watchSections } from "./navigation";
+import { recognition, stripe, wipe } from "./sections";
 import { stage } from "./stage";
 import { entrance, hero, range } from "./hero";
 
 type Beat = (element: HTMLElement, viewport: number) => (progress: number) => void;
 const beats: [string, Beat][] = [
   ["#top", hero],
+  ["#recognition, #about, #contact", wipe],
+  ["#recognition", recognition],
+  ["[data-band]", stripe],
   ["[data-pdyn-scroll-stage]", stage],
 ];
 

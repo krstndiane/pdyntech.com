@@ -1,0 +1,12 @@
+:global([data-scroll-ready]) .number {
+  position: relative;
+  color: transparent;
+  counter-reset: value var(--value, 0);
+}
+
+:global([data-scroll-ready]) .number::after {
+  content: counter(value);
+  position: absolute;
+  right: 0;
+  color: var(--pdyn-fg);
+}

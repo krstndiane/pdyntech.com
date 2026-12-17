@@ -16,7 +16,7 @@ export function Wordmark() {
 
 export function LogoLockup() {
   return (
-    <div data-lockup data-beat className="flex flex-col items-center gap-6">
+    <div data-lockup data-beat className="relative flex flex-col items-center gap-6">
       <span data-tile className="block size-36 sm:size-44 lg:size-[min(16vw,220px)]">
         <Image data-pdyn-hero-mark data-beat src="/brand/pdyn-mark.png" alt="" width={600} height={600}
           preload sizes="(min-width: 1024px) min(16vw, 220px), (min-width: 640px) 176px, 144px"
