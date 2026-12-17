@@ -13,9 +13,9 @@ export function About() {
   const { studentLed } = copy;
 
   return (
-    <section id="about" className="relative isolate scroll-mt-(--nav-h) py-10 lg:py-16">
+    <section id="about" className="relative isolate scroll-mt-(--nav-h)">
       <HeroBackground />
-      <Container wide className="relative py-10 lg:pt-8 lg:pb-14">
+      <Container wide data-founder className="relative py-16 lg:py-24">
         <Eyebrow>{copy.eyebrow}</Eyebrow>
         <Headline {...copy.headline} size="about" />
         <p className="mt-3 text-lg text-muted md:text-xl xl:text-[1.65rem]">{copy.sub}</p>
@@ -43,6 +43,47 @@ export function About() {
           </Reveal>
         </div>
       </Container>
+      <VisionMission />
     </section>
+  );
+}
+
+function VisionMission() {
+  const { eyebrow, title, vision, mission } = pages.about.visionMission;
+  const { lead, accent } = vision.statement;
+  const words = lead.split(" ");
+  const lastSpace = title.lastIndexOf(" ");
+
+  return (
+    <div data-vision className="relative isolate overflow-clip py-20 lg:py-32">
+      <div aria-hidden="true" className="bg-hero absolute inset-0 -z-10 opacity-50 mask-y-from-65%"
+        style={{ backgroundPosition: "left 150% center, left top", backgroundSize: "70% 120%, 100% 100%", backgroundRepeat: "no-repeat" }} />
+      <Container wide>
+        <Eyebrow>{eyebrow}</Eyebrow>
+        <h3 className="mt-9 font-display text-[clamp(2.625rem,6vw,5rem)] leading-none font-extrabold tracking-tight">
+          {title.slice(0, lastSpace)} <span className="block">{title.slice(lastSpace + 1)}</span>
+        </h3>
+
+        <div className="mt-14">
+          <Eyebrow className="[&>span]:w-6">{vision.label}</Eyebrow>
+          <p className="mt-4 max-w-[24em] font-display text-[clamp(1.5rem,3vw,2.25rem)] leading-[1.14] font-bold tracking-tight">
+            <span className="sr-only">{lead} {accent}</span>
+            <span aria-hidden="true">
+              {[...words, ...accent.split(" ")].map((word, index) => (
+                <span key={index} data-word data-beat className={index >= words.length ? "text-[color:var(--unlit,var(--pdyn-accent))]" : undefined}>
+                  {word}{" "}
+                </span>
+              ))}
+            </span>
+          </p>
+        </div>
+        <div className="mt-12">
+          <Eyebrow className="[&>span]:w-6">{mission.label}</Eyebrow>
+          <Reveal>
+            <p className="mt-4 max-w-[36em] text-lg leading-relaxed text-muted lg:text-2xl">{mission.body}</p>
+          </Reveal>
+        </div>
+      </Container>
+    </div>
   );
 }
