@@ -1,15 +1,58 @@
+import { ContactForm } from "@/components/contact-form";
+import { ContactIcon } from "@/components/contact-icon";
+import { Container } from "@/components/container";
+import { Eyebrow } from "@/components/eyebrow";
+import { Headline } from "@/components/headline";
+import { Reveal } from "@/components/motion";
+import { pages, site } from "@/content/site";
 import { pageMetadata } from "@/lib/server/seo";
 
 export const metadata = pageMetadata({ title: "Contact", path: "/contact" });
 
-// Placeholder — replaced by feat/pages (Codex).
 export default function ContactPage() {
+  const copy = pages.contact;
+  const details = [
+    { label: "EMAIL", value: site.email, href: `mailto:${site.email}`, icon: "email" as const },
+    { label: "LOCATION", value: site.location, icon: "location" as const },
+    { label: "WEB", value: site.web, href: site.url, icon: "web" as const },
+  ];
+
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-24">
-      <p className="font-mono text-xs tracking-[0.2em] text-muted">
-        <span className="text-accent">—</span> CONTACT
-      </p>
-      <h1 className="mt-4 font-display text-4xl font-bold md:text-6xl">Contact</h1>
+    <main className="relative isolate flex-1 bg-hero">
+      <Container className="py-14 md:py-20">
+        <Eyebrow>{copy.eyebrow}</Eyebrow>
+        <Headline lead={copy.headline.lead} accent={copy.headline.accent} accentOnNewLine className="mt-6 max-w-4xl" />
+        <p className="mt-5 max-w-3xl text-lg text-muted md:text-xl">{copy.sub}</p>
+
+        <div className="mt-10 grid gap-9 md:grid-cols-[0.8fr_1.2fr] md:gap-14">
+          <Reveal className="space-y-7 md:pt-3">
+            {details.map((detail) => (
+              <div key={detail.label} className="flex items-center gap-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-input border border-line bg-surface text-fg">
+                  <ContactIcon name={detail.icon} />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-mono text-xs tracking-[0.18em] text-fg">{detail.label}</p>
+                  {detail.href ? (
+                    <a
+                      href={detail.href}
+                      target={detail.label === "WEB" ? "_blank" : undefined}
+                      rel={detail.label === "WEB" ? "noopener noreferrer" : undefined}
+                      className="mt-1 block break-words font-mono text-sm text-muted transition-colors hover:text-accent md:text-base"
+                    >
+                      {detail.value}
+                    </a>
+                  ) : <p className="mt-1 font-mono text-sm text-muted md:text-base">{detail.value}</p>}
+                </div>
+              </div>
+            ))}
+          </Reveal>
+
+          <Reveal>
+            <ContactForm />
+          </Reveal>
+        </div>
+      </Container>
     </main>
   );
 }
