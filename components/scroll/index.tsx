@@ -2,11 +2,13 @@
 
 import { useEffect } from "react";
 import { watchSections } from "./navigation";
+import { stage } from "./stage";
 import { entrance, hero, range } from "./hero";
 
 type Beat = (element: HTMLElement, viewport: number) => (progress: number) => void;
 const beats: [string, Beat][] = [
   ["#top", hero],
+  ["[data-pdyn-scroll-stage]", stage],
 ];
 
 function useScrollBeats() {

@@ -1,0 +1,84 @@
+.stage h2 {
+  font-size: clamp(3rem, 9vw, 9.5rem);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.showcase > ul,
+.fallback {
+  display: none;
+}
+
+/* Use the page preview only while ProjectShowcase renders its stub list. */
+.showcase:has(> ul) + .fallback {
+  display: flex;
+  overflow-x: auto;
+  gap: 1rem;
+  padding: 2rem 6vw;
+  scroll-snap-type: x mandatory;
+}
+
+.fallback article {
+  width: min(70vw, 32rem);
+  scroll-snap-align: center;
+}
+
+@media (max-width: 639px) {
+  .stage h2 {
+    width: 124%;
+    margin-inline: -12%;
+    scale: 0.78 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-scroll-ready]) .stage {
+    height: calc(100svh + 4 * 55svh);
+  }
+
+  @media (min-width: 640px) {
+    :global([data-scroll-ready]) .stage {
+      height: calc(100svh + 4 * 70svh);
+    }
+  }
+
+  :global([data-scroll-ready]) .pin {
+    position: sticky;
+    top: 0;
+    display: grid;
+    height: 100svh;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  :global([data-scroll-ready]) .pin > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  :global([data-scroll-ready]) .pin h2 {
+    translate: 0 -13svh;
+  }
+
+  :global([data-scroll-ready]) .pin .showcase:has(> ul) + .fallback {
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    height: 100%;
+    padding: 13svh 0 0;
+    perspective: 1200px;
+    overflow: clip;
+    transform-style: preserve-3d;
+  }
+
+  :global([data-scroll-ready]) .fallback article {
+    grid-area: 1 / 1;
+  }
+}
+
+@media (scripting: none) {
+  .stage .pin .showcase,
+  .stage .pin .fallback {
+    display: none;
+  }
+}
