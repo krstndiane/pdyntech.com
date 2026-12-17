@@ -1,39 +1,26 @@
 import type { Headline as HeadlineCopy } from "@/content/site";
 
-type HeadlineProps = HeadlineCopy & {
-  className?: string;
-  accentOnNewLine?: boolean;
-  breakLeadBeforeLastWord?: boolean;
-  size?: "default" | "home";
+const sizes = {
+  home: "text-[clamp(1.125rem,5.7vw,3.75rem)] lg:text-[clamp(2.25rem,4vw,3.625rem)]",
+  default: "text-[clamp(2.25rem,5vw,4.5rem)]",
+  projects: "text-[clamp(2rem,4.6vw,3.625rem)]",
+  about: "text-[clamp(2rem,4.8vw,3.875rem)]",
+  recognition: "text-[clamp(2.75rem,6.5vw,5.5rem)]",
 };
 
-export function Headline({
-  lead,
-  accent,
-  className = "",
-  accentOnNewLine = false,
-  breakLeadBeforeLastWord = false,
-  size = "default",
-}: HeadlineProps) {
-  const lastSpace = lead.lastIndexOf(" ");
-  const sizeClass = size === "home"
-    ? "text-[clamp(1.7rem,4vw,3.25rem)]"
-    : "text-[clamp(2.25rem,5.5vw,4.5rem)]";
+type HeadlineProps = HeadlineCopy & { size?: keyof typeof sizes };
+
+export function Headline({ lead, accent, size = "default" }: HeadlineProps) {
+  // The Home line break falls one word before the color changes.
+  const split = size === "home" ? lead.lastIndexOf(" ") : lead.length;
 
   return (
-    <h1 className={`font-display ${sizeClass} leading-[1.04] font-extrabold tracking-[-0.055em] text-fg ${className}`}>
-      {breakLeadBeforeLastWord && lastSpace > 0 ? (
-        <>
-          <span className="lg:block">{lead.slice(0, lastSpace)}</span>{" "}
-          <span className="lg:block">
-            {lead.slice(lastSpace + 1)} <span className="text-accent">{accent}</span>
-          </span>
-        </>
-      ) : (
-        <>
-          {lead} <span className={accentOnNewLine ? "block text-accent" : "text-accent"}>{accent}</span>
-        </>
-      )}
+    <h1 className={`mt-5 font-display ${sizes[size]} leading-[1.07] font-extrabold tracking-[-0.03em] text-fg`}>
+      {lead.slice(0, split)}{" "}
+      <span className="block">
+        {lead.slice(split).trimStart()}{size === "home" && " "}
+        <span className="text-accent">{accent}</span>
+      </span>
     </h1>
   );
 }

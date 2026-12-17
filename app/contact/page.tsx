@@ -2,6 +2,7 @@ import { ContactForm } from "@/components/contact-form";
 import { ContactIcon } from "@/components/contact-icon";
 import { Container } from "@/components/container";
 import { Eyebrow } from "@/components/eyebrow";
+import { HeroBackground } from "@/components/hero-background";
 import { Headline } from "@/components/headline";
 import { Reveal } from "@/components/motion";
 import { pages, site } from "@/content/site";
@@ -18,10 +19,11 @@ export default function ContactPage() {
   ];
 
   return (
-    <main className="relative isolate flex-1 bg-hero">
-      <Container className="py-14 md:py-20">
+    <main className="relative isolate flex-1">
+      <HeroBackground />
+      <Container wide className="relative py-10 lg:pt-8 lg:pb-14">
         <Eyebrow>{copy.eyebrow}</Eyebrow>
-        <Headline lead={copy.headline.lead} accent={copy.headline.accent} accentOnNewLine className="mt-6 max-w-4xl" />
+        <Headline {...copy.headline} />
         <p className="mt-5 max-w-3xl text-lg text-muted md:text-xl">{copy.sub}</p>
 
         <div className="mt-10 grid gap-9 md:grid-cols-[0.8fr_1.2fr] md:gap-14">

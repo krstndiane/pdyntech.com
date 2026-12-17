@@ -1,6 +1,7 @@
 import { Card } from "@/components/card";
 import { Container } from "@/components/container";
 import { Eyebrow } from "@/components/eyebrow";
+import { HeroBackground } from "@/components/hero-background";
 import { Headline } from "@/components/headline";
 import { LogoMark } from "@/components/logo";
 import { Reveal } from "@/components/motion";
@@ -14,10 +15,11 @@ export default function AboutPage() {
   const founder = site.founder;
 
   return (
-    <main className="relative isolate flex-1 bg-hero">
-      <Container className="py-16 md:py-24">
+    <main className="relative isolate flex-1">
+      <HeroBackground />
+      <Container wide className="relative py-10 lg:pt-8 lg:pb-14">
         <Eyebrow>{copy.eyebrow}</Eyebrow>
-        <Headline lead={copy.headline.lead} accent={copy.headline.accent} className="mt-6 max-w-4xl" />
+        <Headline {...copy.headline} size="about" />
         <p className="mt-5 text-lg text-muted md:text-xl">{copy.sub}</p>
 
         <div className="mt-12 grid gap-10 md:grid-cols-2 md:gap-16">

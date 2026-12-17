@@ -2,6 +2,7 @@ import { ProjectShowcase } from "@/components/motion";
 import { Card } from "@/components/card";
 import { Container } from "@/components/container";
 import { Eyebrow } from "@/components/eyebrow";
+import { HeroBackground } from "@/components/hero-background";
 import { Headline } from "@/components/headline";
 import { ProjectIcon } from "@/components/project-icon";
 import { Reveal } from "@/components/motion";
@@ -15,10 +16,11 @@ export default function ProjectsPage() {
   const copy = pages.projects;
 
   return (
-    <main className="relative isolate flex-1 bg-hero">
-      <Container className="py-16 md:py-24">
+    <main className="relative isolate flex-1">
+      <HeroBackground />
+      <Container wide className="relative py-10 lg:pt-8 lg:pb-14">
         <Eyebrow>{copy.eyebrow}</Eyebrow>
-        <Headline lead={copy.headline.lead} accent={copy.headline.accent} accentOnNewLine className="mt-6 max-w-4xl" />
+        <Headline {...copy.headline} size="projects" />
         <p className="mt-5 max-w-3xl font-mono text-sm leading-relaxed text-muted md:text-base">{copy.sub}</p>
 
         <section aria-label="PDYN projects" className="mt-12 grid gap-5 md:grid-cols-2">

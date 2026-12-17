@@ -1,6 +1,7 @@
 import { Button } from "@/components/button";
 import { Container } from "@/components/container";
 import { Eyebrow } from "@/components/eyebrow";
+import { HeroBackground } from "@/components/hero-background";
 import { Headline } from "@/components/headline";
 import { Reveal } from "@/components/motion";
 import { SailboatWatermark } from "@/components/sailboat-watermark";
@@ -16,14 +17,15 @@ export default function RecognitionPage() {
   const stats = award?.detail?.split(", ") ?? [];
 
   return (
-    <main className="relative isolate flex-1 overflow-hidden bg-hero">
-      <Container className="relative py-16 md:py-24">
+    <main className="relative isolate flex-1">
+      <HeroBackground />
+      <Container wide className="relative py-10 lg:pt-8 lg:pb-14">
         <div aria-hidden className="pointer-events-none absolute right-0 top-24 hidden h-[28rem] w-[34rem] opacity-20 md:block">
           <SailboatWatermark />
         </div>
         <div className="relative z-10 max-w-3xl">
           <Eyebrow>{copy.eyebrow}</Eyebrow>
-          <Headline lead={copy.headline.lead} accent={copy.headline.accent} accentOnNewLine className="mt-6 max-w-3xl" />
+          <Headline {...copy.headline} size="recognition" />
           {award ? (
             <>
               <p className="mt-6 text-lg text-muted md:text-xl">{award.event}</p>
