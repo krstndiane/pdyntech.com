@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="84 84 432 432" fill="none" role="img" aria-label="Sinag">
+  <g stroke="currentColor" stroke-width="48" stroke-linejoin="miter" stroke-miterlimit="4" stroke-linecap="butt">
+    <circle cx="300" cy="300" r="68"/>
+    <path d="M300 112 V168 M300 432 V488 M112 300 H168 M432 300 H488 M206.7 206.7 L167.1 167.1 M393.3 206.7 L432.9 167.1 M206.7 393.3 L167.1 432.9 M393.3 393.3 L432.9 432.9"/>
+  </g>
+</svg>

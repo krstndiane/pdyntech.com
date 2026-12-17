@@ -82,3 +82,18 @@ Fade plus a ~16px rise when the element enters the viewport, played once. `delay
 4. The expand panel.
 
 Before every push, run `pnpm lint && pnpm typecheck && pnpm build`. Never push to `main`. Rebase on `main` after each merge. When you're unsure, ask Dia.
+
+## Update, 2026-12-18: one page, scroll-driven
+
+Dia switched the site to a single scrolling page and wants motion driven by scroll. Codex (GPT-6.3-Astra) builds the page from `prompts/codex-landing.md`. Your components keep their names and props. Here is what changes:
+
+1. **Showcase follows the scroll.** Codex wraps the showcase in a tall element with `data-pdyn-scroll-stage` and a sticky 100svh viewport inside it.
+   - Find your closest ancestor with that attribute and read its progress: 0 when it pins, 1 when it unpins. Map that progress to `pos`, so scrolling moves Sinag, Segue, imy, then Sailo to the front. Between whole numbers the field sits mid-orbit.
+   - Keep the shared camera sway and your exit hand-off.
+   - Drop the timed auto-advance inside a stage. Keep it when there is no stage.
+   - Arrow keys and the dots should scroll the page to the matching point in the stage, so scroll position stays the single source of truth.
+2. **Card faces use the original product logos.** Use `project.logo` (`/brand/<slug>-logo-512.png`, each product's own app logo) where the line icon is now.
+   - For website-preview faces, capture the four live sites at 1440×900 with headless Chrome. `docs/reference/pdyn-story-2026-sinag-segue-screens.png` shows how Sinag and Segue look.
+   - Show Dia the captures before you commit them. If Dia approves, put them in `public/showcase/<slug>.jpg`; that folder is yours.
+3. **The intro lands on the real mark.** If `[data-pdyn-hero-mark]` exists, end the intro on that element's rect, then crossfade your vector tile into the original `/brand/pdyn-mark.png` so the last frame matches the hero pixel for pixel. If it doesn't exist, keep the fade.
+4. **Tell the page when the intro ends.** Codex waits for it to start the hero entrance. Set `data-pdyn-intro="done"` on `<html>` when the intro finishes or is skipped, and immediately for returning visitors and reduced motion.
