@@ -1,10 +1,14 @@
+import Image from "next/image";
 import type { Project } from "@/content/projects";
-import { ProjectIcon } from "./project-icon";
+import { ProjectLogo } from "./project-logo";
 
 // Card face for the 3D showcase: a dark "browser preview" of the product site.
 // Uses spans only so it can live inside a <button>.
-// TODO: swap the styled body for real screenshots of each *.pdyntech.com site
-// once Dia provides them.
+//
+// Website captures (1440x900) live in public/showcase/<slug>.jpg. A slug is
+// listed here only once Dia has approved its capture; the rest render the
+// styled face.
+const SHOTS: ReadonlySet<string> = new Set<string>([]);
 
 export function BrowserChrome({ domain }: { domain: string }) {
   return (
@@ -29,6 +33,20 @@ export function ProjectCardFace({ project }: { project: Project }) {
     >
       <BrowserChrome domain={project.domain} />
       <span className="relative flex min-h-0 flex-1 flex-col p-5 sm:p-7">
+        {SHOTS.has(project.slug) && (
+          <span aria-hidden="true" className="absolute inset-0">
+            <Image
+              src={`/showcase/${project.slug}.jpg`}
+              alt=""
+              fill
+              sizes="(min-width: 640px) 560px, 76vw"
+              draggable={false}
+              className="object-cover object-top"
+            />
+            {/* Keeps the text legible over any screenshot. */}
+            <span className="absolute inset-0 bg-linear-to-t from-void via-void/70 to-transparent" />
+          </span>
+        )}
         {featured && (
           <span
             aria-hidden="true"
@@ -36,9 +54,7 @@ export function ProjectCardFace({ project }: { project: Project }) {
           />
         )}
         <span className="relative flex items-start justify-between gap-3">
-          <span className="grid size-10 place-items-center rounded-button border border-line bg-surface-2 text-fg sm:size-12">
-            <ProjectIcon icon={project.icon} className="size-5 sm:size-6" />
-          </span>
+          <ProjectLogo project={project} size={44} />
           {badge && (
             <span className="rounded-full border border-accent/60 px-2.5 py-1 font-mono text-[10px] tracking-[0.12em] text-accent uppercase">
               {badge}

@@ -3,7 +3,7 @@
 import { useCallback, useId, useLayoutEffect, useRef } from "react";
 import type { Project } from "@/content/projects";
 import { BrowserChrome } from "./project-card";
-import { ProjectIcon } from "./project-icon";
+import { ProjectLogo } from "./project-logo";
 import styles from "./project-showcase.module.css";
 
 // The active showcase card expanded into a full panel.
@@ -129,9 +129,7 @@ export function ProjectPanel({ project, getOrigin, reduced, onClosed }: ProjectP
             {project.featured && (
               <div aria-hidden="true" className="bg-glow pointer-events-none absolute -top-1/3 -right-1/4 size-[70%] opacity-25" />
             )}
-            <div className="relative grid size-14 place-items-center rounded-card border border-line bg-surface-2">
-              <ProjectIcon icon={project.icon} className="size-7" />
-            </div>
+            <ProjectLogo project={project} size={56} className="relative" />
             <p className="relative mt-8 font-mono text-xs tracking-eyebrow text-muted">{project.category}</p>
             <h2 id={titleId} className="relative mt-3 font-display text-4xl font-bold sm:text-6xl">
               {project.name}
