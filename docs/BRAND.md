@@ -83,4 +83,4 @@ Each product gets its own mark in the PDYN style (white rounded square, bold bla
 - **Accent:** #F26A0F, from this file. The older design system (`reference/design-system-v1.md`) used #FF6A00 fills with #FF8A1F text. This file wins.
 - **Fonts:** Unbounded (display), Inter (body), JetBrains Mono (labels), loaded in `app/fonts.ts`.
 - **Logo files:** `public/brand/pdyn-mark.png` and `pdyn-wordmark-white.png` come from the design system. `pdyn-mark.svg` and `pdyn-arrow.svg` are lead redraws traced from the PNG. Replace them with official vector masters when available.
-- **Missing reference:** `showcase-reference.mov` (the sybiome.com recording) isn't in `reference/` yet. `IMG_9335.mov` in Downloads turned out to be a pen sketch, not the recording.
+- **Showcase reference:** the sybiome.com recording is in Dia's Downloads as `Screen Recording 2026-12-18 at 1.16.44_AM.mov`. It's 43MB, so it isn't committed. Key frames are in `reference/showcase-reference-frames-{1,2}.jpg`.

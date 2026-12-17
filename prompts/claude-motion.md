@@ -10,7 +10,12 @@ You're building the motion layer for pdyntech.com: the intro screen, the 3D proj
    - `docs/reference/pdyn-arrow-only.mp4`: the intro concept, 6s. Two soft orange glows (top-left and bottom-right) sit on black, then a thin white line draws a short dip down-right and a long sweep up-right to an open arrowhead. **Yours must be much bolder** than this thin line.
    - `docs/reference/PDYN-Tech-Website-Mockups.pdf`: the Home page the intro reveals into.
    - `public/brand/pdyn-arrow.svg` and `pdyn-mark.svg`: the exact arrow geometry (viewBox 600 units, 48-unit stroke, mitred square-cut corners). Animate **these paths** so the intro lands on the real mark.
-   - The carousel reference is a screen recording of sybiome.com. It is **not in the repo yet**, so ask Dia for it before you start (b). Until then, build from the description below.
+   - **Carousel reference (sybiome.com):** frames are in `docs/reference/showcase-reference-frames-1.jpg` and `-2.jpg`. The full 5.6s recording is on this machine at `~/Downloads/Screen Recording 2026-12-18 at 1.16.44_AM.mov`; it isn't committed because it's 43MB.
+     - **What it shows:** website-screenshot cards float in 3D space over a soft radial vignette.
+     - The center card is large, tilted (rotateX/rotateY/rotateZ a few degrees), and slightly skewed in perspective. The side cards are smaller, further back, and more sharply angled, peeking from the edges.
+     - Cards drift and rotate continuously, so the whole field feels like it's slowly orbiting. Big headline text sits behind the cards.
+     - On scroll, the field transitions into the next section.
+     - Re-skin it black and orange: a dark vignette with an orange glow instead of grey, and the project cards instead of screenshots.
 
 Work only on branch `feat/motion`. You own `components/motion/**` and nothing else. You may add a dependency (Framer Motion via `motion`, or GSAP); pick one, not both, and justify it in the PR.
 
@@ -46,7 +51,7 @@ Behavior requirements:
 
 ## (b) Project showcase: 3D carousel
 
-A **3D carousel of tilted perspective cards** using the 4 projects from `content/projects.ts`. Re-skin the sybiome.com feel in black and orange.
+A **3D carousel of tilted perspective cards** using the 4 projects from `content/projects.ts`. Re-skin the sybiome.com feel in black and orange. Each card's face should feel like a **preview of that product's website**: a dark browser-card look with the name, category, and summary. Ask Dia for real screenshots of sinag/segue/imy/sailo.pdyntech.com to use as card faces. Until then, render a styled card.
 
 - **Layout:** the center card is large and faces forward. The side cards are smaller, pushed back in Z, and angled (`rotateY` ±25–40°), fading with depth. Use a CSS `perspective` container.
 - **Drift:** the carousel slowly auto-drifts and rotates to the next project, pausing on hover or focus and while the page tab is hidden.
