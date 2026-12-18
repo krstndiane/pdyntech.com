@@ -189,6 +189,22 @@ function PanelMedia({ project }: { project: Project }) {
   const [playing, setPlaying] = useState(false);
   const frameRef = useRef<HTMLIFrameElement>(null);
 
+  if (playing && demo && demo.embed.endsWith(".mp4")) {
+    return (
+      <div className="relative aspect-video w-full border-b border-line bg-void">
+        <video
+          ref={(el) => el?.focus()}
+          src={demo.embed}
+          aria-label={`${project.name} demo video`}
+          controls
+          autoPlay
+          playsInline
+          className="absolute inset-0 size-full object-contain"
+        />
+      </div>
+    );
+  }
+
   if (playing && demo) {
     const src = demo.embed.includes("youtube") ? `${demo.embed}?autoplay=1&rel=0` : demo.embed;
     return (
