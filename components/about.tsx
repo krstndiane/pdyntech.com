@@ -24,27 +24,30 @@ export function About() {
         <p className="mt-3 text-lg text-muted md:text-xl xl:text-[1.65rem]">{copy.sub}</p>
 
         <div className="mt-6 grid gap-10 lg:grid-cols-[46%_1fr] lg:gap-12">
-          <Reveal>
-            {/* Photo runs the full height of the text beside it (name to links). */}
-            <Card className="flex flex-col gap-5 p-5 sm:flex-row sm:items-stretch sm:gap-6 sm:p-6 xl:gap-8">
-              {founder.photo ? (
-                <span className="relative aspect-square w-28 shrink-0 overflow-hidden rounded-card shadow-lift sm:aspect-auto sm:w-40 xl:w-48">
-                  <Image src={founder.photo} alt={founder.name} fill sizes="(min-width: 1280px) 12rem, (min-width: 640px) 10rem, 7rem"
-                    className="object-cover object-[50%_30%]" />
-                </span>
-              ) : (
-                <span className="shrink-0 self-center"><LogoMark size={112} /></span>
-              )}
-              <div className="min-w-0 flex-1">
-                <h3 className="font-sans text-xl font-semibold sm:text-2xl xl:text-[1.75rem]">{founder.name}</h3>
-                {founder.role ? <p className="mt-2 font-mono text-xs uppercase tracking-[0.15em] text-muted sm:text-sm">{founder.role}</p> : null}
+          {/* Founder: the portrait stands on its own, and her details sit in a
+              card beside it. On desktop both run the full height of the
+              column next to them; on phones the photo sits above the card. */}
+          <Reveal className="h-full lg:pt-4">
+            <div className="grid h-full gap-4 sm:grid-cols-[40%_1fr]">
+              <figure className="relative aspect-[4/5] overflow-hidden rounded-panel shadow-[0_24px_60px_-24px_var(--pdyn-marker-glow)] sm:aspect-auto sm:min-h-[26rem]">
+                {founder.photo ? (
+                  <Image src={founder.photo} alt={founder.name} fill
+                    sizes="(min-width: 1024px) 18vw, (min-width: 640px) 40vw, 100vw" className="object-cover object-[50%_28%]" />
+                ) : (
+                  <span className="absolute inset-0 grid place-items-center bg-surface"><LogoMark size={120} /></span>
+                )}
+              </figure>
+
+              <Card className="flex h-full flex-col justify-center p-5 sm:p-6">
+                <h3 className="font-sans text-xl font-semibold sm:text-2xl">{founder.name}</h3>
+                {founder.role ? <p className="mt-1.5 font-mono text-xs uppercase tracking-[0.15em] text-accent sm:text-sm">{founder.role}</p> : null}
                 {founder.descriptors ? (
-                  <ul className="mt-3 space-y-1 font-mono text-xs leading-relaxed text-fg sm:text-sm">
+                  <ul className="mt-4 space-y-2.5 border-t border-line pt-4 font-mono text-xs leading-relaxed text-fg/85 sm:text-sm">
                     {founder.descriptors.map((d) => <li key={d}>{d}</li>)}
                   </ul>
                 ) : null}
                 {founder.links ? (
-                  <p className="mt-4 flex flex-wrap gap-2">
+                  <p className="mt-5 flex flex-wrap gap-2">
                     {founder.links.map((l) => (
                       <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer"
                         aria-label={`${founder.name} on ${l.label} (opens in a new tab)`}
@@ -55,8 +58,8 @@ export function About() {
                     ))}
                   </p>
                 ) : null}
-              </div>
-            </Card>
+              </Card>
+            </div>
           </Reveal>
 
           <Reveal delay={80} className="lg:pt-4">
