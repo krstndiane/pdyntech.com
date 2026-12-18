@@ -8,7 +8,6 @@ const paths = [
   "/recognition",
   "/about",
   "/contact",
-  "/story",
   ...projects.map((p) => `/projects/${p.slug}`),
 ];
 

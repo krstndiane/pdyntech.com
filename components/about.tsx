@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Card } from "@/components/card";
 import { ContactIcon } from "@/components/contact-icon";
 import { Container } from "@/components/container";
@@ -65,18 +64,15 @@ export function About() {
                 {p}
               </p>
             ))}
-            <Link href="/story" className="mt-6 inline-flex items-center gap-2 font-mono text-sm tracking-[0.08em] text-fg underline-offset-4 transition-colors hover:text-accent hover:underline">
-              Read the full story <span aria-hidden="true">→</span>
-            </Link>
           </Reveal>
         </div>
       </Container>
-      <VisionMission />
     </section>
   );
 }
 
-function VisionMission() {
+/** Second beat of About; rendered after the story section on the home page. */
+export function VisionMission() {
   const { eyebrow, title, vision, mission } = pages.about.visionMission;
   const { lead, accent } = vision.statement;
   const words = lead.split(" ");

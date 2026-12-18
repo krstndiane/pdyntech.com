@@ -3,7 +3,8 @@
 import { useEffect } from "react";
 
 // Drives the story page from native scroll (no library):
-// - [data-story-fill]: the orange timeline line fills with progress.
+// - [data-story-fill]: the orange timeline line fills with progress, and
+//   [data-story-tip], a downward arrowhead, rides its end.
 // - [data-chapter]: gets data-reached once its top passes the middle of the
 //   screen, so its marker lights up and stays lit.
 // - [data-parallax]: photos drift slightly against the scroll.
@@ -17,6 +18,7 @@ export function StoryScroll() {
   useEffect(() => {
     const timeline = document.querySelector<HTMLElement>("[data-story-timeline]");
     const fill = document.querySelector<HTMLElement>("[data-story-fill]");
+    const tip = document.querySelector<SVGElement>("[data-story-tip]");
     const hero = document.querySelector<HTMLElement>("[data-story-hero]");
     const heroInner = hero?.querySelector<HTMLElement>("[data-story-hero-inner]");
     const chapters = Array.from(document.querySelectorAll<HTMLElement>("[data-chapter]"));
@@ -37,7 +39,16 @@ export function StoryScroll() {
         return (r.top + r.height / 2 - vh / 2) / vh;
       });
       // Writes
-      if (tl && fill) fill.style.transform = `scaleY(${clamp((vh * 0.55 - tl.top) / tl.height).toFixed(4)})`;
+      if (tl && fill) {
+        const p = clamp((vh * 0.55 - tl.top) / tl.height);
+        fill.style.transform = `scaleY(${p.toFixed(4)})`;
+        if (tip) {
+          // The fill runs from 8px (top-2) to the bottom; the tip's point sits on its end.
+          const y = 8 + p * (tl.height - 8) - 9;
+          tip.style.transform = `translate(-50%, ${y.toFixed(1)}px)`;
+          tip.style.opacity = p > 0.003 ? "1" : "0";
+        }
+      }
       chapters.forEach((c, i) => c.toggleAttribute("data-reached", tops[i] < vh * 0.55));
       drifting.forEach((el, i) => {
         el.style.transform = reduced ? "" : `translate3d(0, ${(-centres[i] * 48).toFixed(1)}px, 0)`;
