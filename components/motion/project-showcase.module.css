@@ -51,6 +51,18 @@
   cursor: auto;
 }
 
+/* Sit the cards lower than centre so the page's giant headline above
+   stays readable; they still overlap its last line a little. */
+:global([data-pdyn-scroll-stage]) .slide {
+  top: 62%;
+}
+
+@media (min-width: 640px) {
+  :global([data-pdyn-scroll-stage]) .slide {
+    top: 65%;
+  }
+}
+
 :global([data-pdyn-scroll-stage]) .backdropName,
 :global([data-pdyn-scroll-stage]) .pause {
   display: none;
