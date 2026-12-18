@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { watchSections } from "./navigation";
-import { recognition, stripe, vision, wipe } from "./sections";
+import { recognition, vision, wipe } from "./sections";
 import { stage } from "./stage";
 import { entrance, hero, range } from "./hero";
 
@@ -11,7 +11,6 @@ const beats: [string, Beat][] = [
   ["#top", hero],
   ["#recognition, [data-founder], #contact", wipe],
   ["#recognition", recognition],
-  ["[data-band]", stripe],
   ["[data-vision]", vision],
   ["[data-pdyn-scroll-stage]", stage],
 ];
