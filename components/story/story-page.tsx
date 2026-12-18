@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ViewTransition } from "react";
 import { projects } from "@/content/projects";
 import { story, type StoryChapter } from "@/content/story";
+import { Button } from "../button";
 import { Container } from "../container";
 import { Eyebrow } from "../eyebrow";
 import { HeroBackground } from "../hero-background";
@@ -236,6 +237,10 @@ export function StoryPage() {
               </div>
               <p className="mt-10 font-mono text-sm tracking-[0.08em] text-muted">{closing.signoff}</p>
               <p className="mt-2 font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-none font-extrabold text-accent">{closing.last}</p>
+              <div className="mt-10 flex flex-wrap gap-3">
+                <Button href="/#projects">See the projects</Button>
+                <Button href="/#contact" variant="secondary">Get in touch</Button>
+              </div>
             </Reveal>
             <figure className="mx-auto w-full max-w-[22rem] overflow-hidden rounded-panel border border-line shadow-lift">
               <Image data-parallax src={closing.image.src} alt={closing.image.alt} width={closing.image.width}

@@ -287,34 +287,37 @@ export function ProjectPage({
                 </dd>
               </div>
             )}
-            <div className="p-5">
-              <dt className="font-mono text-xs tracking-eyebrow text-muted uppercase">Links</dt>
-              <dd className="mt-3">
-                <ul className="space-y-2 text-sm">
-                  {siteLive && (
-                    <li>
-                      <a href={project.url} target="_blank" rel="noopener noreferrer" className="break-all text-fg underline-offset-4 hover:text-accent hover:underline">
-                        {project.domain} <span aria-hidden="true">↗</span>
-                      </a>
-                    </li>
-                  )}
-                  {project.demo && (
-                    <li>
-                      <a href={project.demo.url} target="_blank" rel="noopener noreferrer" className="text-fg underline-offset-4 hover:text-accent hover:underline">
-                        Demo video <span aria-hidden="true">↗</span>
-                      </a>
-                    </li>
-                  )}
-                  {detail.links?.map((l) => (
-                    <li key={l.href}>
-                      <a href={l.href} target="_blank" rel="noopener noreferrer" className="text-fg underline-offset-4 hover:text-accent hover:underline">
-                        {l.label} <span aria-hidden="true">↗</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
+            {/* Nothing to link yet (e.g. imy before launch): no empty box. */}
+            {(siteLive || project.demo || detail.links?.length) ? (
+              <div className="p-5">
+                <dt className="font-mono text-xs tracking-eyebrow text-muted uppercase">Links</dt>
+                <dd className="mt-3">
+                  <ul className="space-y-2 text-sm">
+                    {siteLive && (
+                      <li>
+                        <a href={project.url} target="_blank" rel="noopener noreferrer" className="break-all text-fg underline-offset-4 hover:text-accent hover:underline">
+                          {project.domain} <span aria-hidden="true">↗</span>
+                        </a>
+                      </li>
+                    )}
+                    {project.demo && (
+                      <li>
+                        <a href={project.demo.url} target="_blank" rel="noopener noreferrer" className="text-fg underline-offset-4 hover:text-accent hover:underline">
+                          Demo video <span aria-hidden="true">↗</span>
+                        </a>
+                      </li>
+                    )}
+                    {detail.links?.map((l) => (
+                      <li key={l.href}>
+                        <a href={l.href} target="_blank" rel="noopener noreferrer" className="text-fg underline-offset-4 hover:text-accent hover:underline">
+                          {l.label} <span aria-hidden="true">↗</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ) : null}
           </dl>
         </aside>
       </Container>
