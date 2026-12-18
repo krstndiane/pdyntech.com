@@ -1,0 +1,163 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ViewTransition } from "react";
+import { projects } from "@/content/projects";
+import { story, type StoryChapter } from "@/content/story";
+import { Button } from "../button";
+import { Container } from "../container";
+import { Eyebrow } from "../eyebrow";
+import { HeroBackground } from "../hero-background";
+import { LogoMark } from "../logo";
+import { Reveal } from "../motion";
+import { StoryScroll } from "./story-scroll";
+
+// The story page: a hero, then a vertical timeline whose orange line fills
+// as you scroll (StoryScroll), each chapter lighting its marker as it passes
+// the middle of the screen, and a closing note in Diane's words.
+
+function Quote({ text }: { text: string }) {
+  return (
+    <blockquote className="border-l-2 border-accent pl-5 font-display text-[clamp(1.125rem,2vw,1.5rem)] leading-snug font-bold text-fg">
+      {/* A quote that already ends on a closing quote mark gets no extra marks. */}
+      {text.endsWith("\u201d") ? text : <>&ldquo;{text}&rdquo;</>}
+    </blockquote>
+  );
+}
+
+function Chapter({ chapter, index }: { chapter: StoryChapter; index: number }) {
+  return (
+    <li data-chapter className="group/ch relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 pb-24 last:pb-4 lg:grid-cols-[11rem_3rem_minmax(0,1fr)] lg:gap-x-8">
+      {/* Marker on the rail: grey until reached, then orange. */}
+      <span
+        aria-hidden="true"
+        className="relative z-10 col-start-1 mt-1.5 grid size-5 place-items-center justify-self-center rounded-full border-2 border-line-strong bg-bg transition-colors duration-500 group-data-reached/ch:border-accent lg:col-start-2"
+      >
+        <span className="size-2 scale-0 rounded-full bg-accent transition-transform duration-500 ease-pdyn group-data-reached/ch:scale-100" />
+      </span>
+
+      <p className="col-start-2 row-start-1 font-mono text-xs tracking-eyebrow text-muted uppercase lg:col-start-1 lg:mt-1 lg:text-right">
+        <span className="text-accent">{String(index + 1).padStart(2, "0")}</span>
+        {chapter.when ? <span className="lg:mt-1 lg:block"><span className="lg:hidden"> · </span>{chapter.when}</span> : null}
+      </p>
+
+      <Reveal className="col-start-2 mt-3 lg:col-start-3 lg:row-start-1 lg:mt-0">
+        <h2 className="font-display text-[clamp(1.75rem,4vw,3.25rem)] leading-[1.05] font-extrabold tracking-[-0.02em]">
+          {chapter.title}
+        </h2>
+        <p className="mt-4 max-w-[58ch] text-lg leading-relaxed text-fg/80">{chapter.body}</p>
+
+        {chapter.quotes ? (
+          <div className="mt-8 max-w-[46ch] space-y-6">
+            {chapter.quotes.map((q) => <Quote key={q.slice(0, 24)} text={q} />)}
+          </div>
+        ) : null}
+
+        {chapter.image ? (
+          <figure className="mt-10 max-w-3xl">
+            <div className="overflow-hidden rounded-card border border-line">
+              <Image
+                data-parallax
+                src={chapter.image.src}
+                alt={chapter.image.alt}
+                width={chapter.image.width}
+                height={chapter.image.height}
+                sizes="(min-width: 1024px) 48rem, 100vw"
+                className="h-auto w-full scale-110 will-change-transform"
+              />
+            </div>
+            {chapter.image.caption ? (
+              <figcaption className="mt-3 font-mono text-xs text-muted">{chapter.image.caption}</figcaption>
+            ) : null}
+          </figure>
+        ) : null}
+
+        {chapter.mark ? (
+          <div className="mt-10 flex items-center gap-5">
+            <LogoMark size={88} />
+            <Image src="/brand/pdyn-wordmark-white.png" alt="PDYN Technologies" width={1310} height={440} sizes="200px" className="h-16 w-auto" />
+          </div>
+        ) : null}
+
+        {chapter.lineup ? (
+          <ul className="mt-10 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3">
+            {projects.map((p) => (
+              <li key={p.slug}>
+                <Link
+                  href={`/projects/${p.slug}`}
+                  className="flex items-center gap-3 rounded-card border border-line bg-surface p-3 transition-colors hover:border-line-strong"
+                >
+                  <Image src={p.logo} alt="" width={40} height={40} sizes="40px"
+                    className={`size-10 shrink-0 rounded-mark object-contain ${p.featured ? "bg-fg p-1" : ""}`} />
+                  <span className="min-w-0">
+                    <span className="block truncate font-display font-bold">{p.name}</span>
+                    <span className="block truncate font-mono text-[10px] tracking-[0.12em] text-muted">{p.category}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </Reveal>
+    </li>
+  );
+}
+
+export function StoryPage() {
+  const { closing } = story;
+  return (
+    <ViewTransition enter="page-enter" exit="page-exit" default="none">
+      <main className="flex-1 overflow-x-clip pt-(--nav-h)">
+        <span aria-hidden="true" className="pdyn-route-sweep" />
+        <StoryScroll />
+
+        {/* Hero */}
+        <section data-story-hero aria-labelledby="story-title" className="relative isolate">
+          <HeroBackground seam={false} />
+          <Container wide data-story-hero-inner className="relative flex min-h-[78svh] flex-col justify-center py-16">
+            <Eyebrow>{story.eyebrow}</Eyebrow>
+            <h1 id="story-title" tabIndex={-1}
+              className="mt-6 max-w-[14ch] font-display text-[clamp(2.75rem,8vw,6.5rem)] leading-[0.98] font-extrabold tracking-[-0.03em]">
+              {story.headline.lead} <span className="text-accent">{story.headline.accent}</span>
+            </h1>
+            <p className="mt-6 max-w-[44ch] text-lg text-muted sm:text-2xl">{story.sub}</p>
+            <p aria-hidden="true" className="mt-14 font-mono text-xs tracking-eyebrow text-muted uppercase">Scroll to begin ↓</p>
+          </Container>
+        </section>
+
+        {/* Timeline */}
+        <Container wide className="relative pt-10 pb-24">
+          <ol data-story-timeline className="relative">
+            {/* Rail: a faint track, and the orange fill driven by scroll. */}
+            <span aria-hidden="true" className="absolute top-2 bottom-0 left-[1.25rem] w-0.5 -translate-x-1/2 bg-line lg:left-[calc(11rem+2rem+1.5rem)]" />
+            <span aria-hidden="true" data-story-fill
+              className="absolute top-2 bottom-0 left-[1.25rem] w-0.5 origin-top -translate-x-1/2 bg-accent lg:left-[calc(11rem+2rem+1.5rem)]"
+              style={{ transform: "scaleY(0)" }} />
+            {story.chapters.map((chapter, i) => <Chapter key={chapter.title} chapter={chapter} index={i} />)}
+          </ol>
+        </Container>
+
+        {/* Closing, in Diane's words */}
+        <section aria-label="In her words" className="relative isolate border-t border-line">
+          <HeroBackground />
+          <Container wide className="grid items-center gap-12 py-20 lg:grid-cols-[minmax(0,1fr)_22rem] lg:py-28">
+            <Reveal>
+              <div className="max-w-[40ch] space-y-8">
+                {closing.quotes.map((q) => <Quote key={q.slice(0, 24)} text={q} />)}
+              </div>
+              <p className="mt-10 font-mono text-sm tracking-[0.08em] text-muted">{closing.signoff}</p>
+              <p className="mt-2 font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-none font-extrabold text-accent">{closing.last}</p>
+              <div className="mt-10 flex flex-wrap gap-3">
+                <Button href="/#projects">See the projects</Button>
+                <Button href="/#contact" variant="secondary">Get in touch</Button>
+              </div>
+            </Reveal>
+            <figure className="mx-auto w-full max-w-[22rem] overflow-hidden rounded-panel border border-line shadow-lift">
+              <Image data-parallax src={closing.image.src} alt={closing.image.alt} width={closing.image.width}
+                height={closing.image.height} sizes="22rem" className="h-auto w-full scale-110 will-change-transform" />
+            </figure>
+          </Container>
+        </section>
+      </main>
+    </ViewTransition>
+  );
+}
