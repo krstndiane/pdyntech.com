@@ -66,6 +66,7 @@ export const site = {
   nav: [
     { label: "Projects", href: "/#projects", id: "projects" },
     { label: "About", href: "/#about", id: "about" },
+    { label: "Story", href: "/#story", id: "story" },
     { label: "Contact", href: "/#contact", id: "contact" },
   ] satisfies (NavItem & { id: string })[],
   cta: { label: "Get in touch", href: "/#contact" } satisfies NavItem,

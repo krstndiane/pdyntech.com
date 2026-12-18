@@ -93,27 +93,29 @@ export function VisionMission() {
         style={{ backgroundPosition: "left 130% center, left top", backgroundSize: "70% 120%, 100% 100%", backgroundRepeat: "no-repeat" }} />
       <Container wide>
         <Eyebrow>{eyebrow}</Eyebrow>
-        <h3 className="mt-9 font-display text-[clamp(2.625rem,6vw,5rem)] leading-none font-extrabold tracking-tight">
-          {title.slice(0, lastSpace)} <span className="block">{title.slice(lastSpace + 1)}</span>
-        </h3>
+        <h2 className="mt-9 font-display text-[clamp(2.625rem,6vw,5rem)] leading-none font-extrabold tracking-tight">
+          {title.slice(0, lastSpace)} <span className="text-accent">{title.slice(lastSpace + 1)}</span>
+        </h2>
 
-        <div className="mt-14">
-          <Eyebrow className="[&>span]:w-6">{vision.label}</Eyebrow>
-          <p className="mt-4 max-w-[21em] text-balance font-display text-[clamp(1.5rem,3vw,2.25rem)] leading-[1.14] font-bold tracking-tight">
-            <span className="sr-only">{lead} {accent}</span>
-            <span aria-hidden="true">
-              {[...words, ...accent.split(" ")].map((word, index) => (
-                <span key={index} data-word data-beat className={index >= words.length ? "text-[color:var(--unlit,var(--pdyn-accent))]" : undefined}>
-                  {word}{" "}
-                </span>
-              ))}
-            </span>
-          </p>
-        </div>
-        <div className="mt-12">
-          <Eyebrow className="[&>span]:w-6">{mission.label}</Eyebrow>
-          <Reveal>
-            <p className="mt-4 max-w-[31em] text-lg leading-relaxed text-muted lg:text-2xl">{mission.body}</p>
+        <div className="mt-14 grid items-stretch gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-16">
+          <div>
+            <Eyebrow className="[&>span]:w-6">{vision.label}</Eyebrow>
+            <p className="mt-5 max-w-[21em] text-balance font-display text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.12] font-bold tracking-tight">
+              <span className="sr-only">{lead} {accent}</span>
+              <span aria-hidden="true">
+                {[...words, ...accent.split(" ")].map((word, index) => (
+                  <span key={index} data-word data-beat className={index >= words.length ? "text-[color:var(--unlit,var(--pdyn-accent))]" : undefined}>
+                    {word}{" "}
+                  </span>
+                ))}
+              </span>
+            </p>
+          </div>
+          <Reveal className="h-full">
+            <div className="flex h-full flex-col justify-center rounded-panel border border-line bg-surface/70 p-7 lg:p-9">
+              <Eyebrow className="[&>span]:w-6">{mission.label}</Eyebrow>
+              <p className="mt-5 text-lg leading-relaxed text-fg/85 lg:text-xl">{mission.body}</p>
+            </div>
           </Reveal>
         </div>
       </Container>

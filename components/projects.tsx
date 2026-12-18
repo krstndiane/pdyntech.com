@@ -26,34 +26,38 @@ export function Projects() {
         <div className="mt-5 grid gap-4 md:grid-cols-2 md:[&>*:last-child:nth-child(odd)]:col-span-2">
           {projects.map((project, index) => (
             <Reveal key={project.slug} delay={index * 80}>
-              <Card featured={project.featured} className="group relative flex h-full gap-4 p-4 font-mono lg:gap-5 lg:p-5">
-                <ViewTransition name={`project-logo-${project.slug}`} share="morph" default="none">
-                  <Image src={project.logo} alt="" width={44} height={44} sizes="44px"
-                    className={`size-11 shrink-0 rounded-mark object-contain ${project.featured ? "bg-fg p-1" : ""}`} />
-                </ViewTransition>
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <p className="flex items-center justify-between gap-3 text-xs tracking-[0.14em] text-fg lg:text-sm">
-                    {project.category}
-                    <span aria-hidden="true" className="text-muted transition-colors group-hover:text-accent">Read more →</span>
-                  </p>
-                  <h3 className="mt-1 text-2xl font-medium lg:text-3xl">
-                    {/* Stretched link: the whole card opens the project's page. */}
-                    <Link href={`/projects/${project.slug}`} className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent">
-                      {project.name}
-                    </Link>
-                  </h3>
-                  <p className="mt-1 max-w-[44ch] text-sm leading-snug text-fg/85 lg:text-base">{project.summary}</p>
-                  <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
+              <Card featured={project.featured} className="group relative flex h-full flex-col p-5 lg:p-6">
+                <div className="flex items-start gap-4">
+                  <ViewTransition name={`project-logo-${project.slug}`} share="morph" default="none">
+                    <Image src={project.logo} alt="" width={52} height={52} sizes="52px"
+                      className={`size-13 shrink-0 rounded-mark object-contain ${project.featured ? "bg-fg p-1.5" : ""}`} />
+                  </ViewTransition>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-mono text-[11px] tracking-[0.16em] text-muted">{project.category}</p>
+                    <h3 className="mt-1 font-display text-xl leading-tight font-bold sm:text-2xl">
+                      {/* Stretched link: the whole card opens the project's page. */}
+                      <Link href={`/projects/${project.slug}`} className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent">
+                        {project.name}
+                      </Link>
+                    </h3>
+                  </div>
+                  <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-on-accent">
+                    →
+                  </span>
+                </div>
+                <p className="mt-4 max-w-[48ch] text-base leading-relaxed text-fg/80">{project.summary}</p>
+                <div className="mt-auto pt-5">
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-4">
                     <a
                       href={project.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="relative z-10 text-sm text-fg underline-offset-4 hover:text-accent hover:underline lg:text-base"
+                      className="relative z-10 min-w-0 font-mono text-xs text-muted underline-offset-4 [overflow-wrap:anywhere] hover:text-accent hover:underline sm:text-sm"
                     >
                       {project.domain}
                     </a>
                     {project.badge ? (
-                      <span className="ml-auto rounded-input border border-line-strong px-2 py-1 text-xs leading-tight text-fg">
+                      <span className="rounded-full border border-accent/60 px-2.5 py-1 font-mono text-[10px] tracking-[0.1em] text-accent uppercase">
                         {project.badge}
                       </span>
                     ) : null}

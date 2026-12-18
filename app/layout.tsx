@@ -9,7 +9,7 @@ export const viewport = rootViewport;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${fontVariables} h-full antialiased`}>
+    <html lang="en" className={`${fontVariables} h-full antialiased`} suppressHydrationWarning>
       <body className="[--nav-h:4rem] md:[--nav-h:4.5rem] flex min-h-full flex-col bg-bg has-[dialog:modal]:overflow-hidden font-sans text-fg">
         <SiteNav />
         {children}
