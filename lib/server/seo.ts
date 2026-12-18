@@ -94,7 +94,7 @@ export function organizationJsonLd(): string {
     founder: { "@type": "Person", name: site.founder.name, jobTitle: site.founder.role },
     address: {
       "@type": "PostalAddress",
-      addressLocality: "Pasig City",
+      addressLocality: "Manila",
       addressCountry: "PH",
     },
     sameAs: [site.facebook],
