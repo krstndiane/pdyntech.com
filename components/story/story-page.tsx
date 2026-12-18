@@ -142,7 +142,18 @@ export function StoryPage() {
           <Container wide className="grid items-center gap-12 py-20 lg:grid-cols-[minmax(0,1fr)_22rem] lg:py-28">
             <Reveal>
               <div className="max-w-[40ch] space-y-8">
-                {closing.quotes.map((q) => <Quote key={q.slice(0, 24)} text={q} />)}
+                <blockquote className="border-l-2 border-accent pl-5">
+                  <p className="text-[clamp(1.125rem,2vw,1.5rem)] leading-snug text-fg/70">{closing.dream.setup}</p>
+                  <p className="mt-3 font-display text-[clamp(1.75rem,3.5vw,2.75rem)] leading-[1.08] font-extrabold text-fg">
+                    {closing.dream.answer}
+                  </p>
+                </blockquote>
+                {/* Set light, so the answer above stays the one bold line. */}
+                {closing.quotes.map((q) => (
+                  <p key={q.slice(0, 24)} className="border-l-2 border-line-strong pl-5 text-[clamp(1.125rem,2vw,1.5rem)] leading-snug text-fg/70">
+                    &ldquo;{q}&rdquo;
+                  </p>
+                ))}
               </div>
               <p className="mt-10 font-mono text-sm tracking-[0.08em] text-muted">{closing.signoff}</p>
               <p className="mt-2 font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-none font-extrabold text-accent">{closing.last}</p>

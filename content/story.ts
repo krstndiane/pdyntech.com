@@ -83,8 +83,12 @@ export const story = {
     },
   ] satisfies StoryChapter[],
   closing: {
+    /** The question is set light so the answer stands out. */
+    dream: {
+      setup: "Once, someone asked me, \u201cWhat's your dream? What's your end-goal?\u201d Without missing a beat, I answered:",
+      answer: "\u201cHelping as many people as I can.\u201d",
+    },
     quotes: [
-      "Once, someone asked me, \u201cWhat's your dream? What's your end-goal?\u201d Without missing a beat, I answered: \u201cHelping as many people as I can.\u201d",
       "From the very beginning, my core has always been about serving people and being a small, steady reminder for them to keep going no matter how heavy life gets.",
     ],
     signoff: "Mula kay Diane, palagi\u2019t palagi, para sa bayan.",
