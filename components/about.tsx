@@ -6,13 +6,14 @@ import { Eyebrow } from "@/components/eyebrow";
 import { HeroBackground } from "@/components/hero-background";
 import { Headline } from "@/components/headline";
 import { LogoMark } from "@/components/logo";
+import { NameFold } from "@/components/name-fold";
 import { Reveal } from "@/components/motion";
 import { pages, site } from "@/content/site";
 
 export function About() {
   const copy = pages.about;
   const founder = site.founder;
-  const { story } = copy;
+  const { name } = copy;
 
   return (
     <section id="about" className="relative isolate scroll-mt-(--nav-h)">
@@ -58,12 +59,16 @@ export function About() {
           </Reveal>
 
           <Reveal delay={80} className="lg:pt-4">
-            <Eyebrow trailing>{story.label}</Eyebrow>
-            {story.body.map((p) => (
-              <p key={p.slice(0, 24)} className="mt-3 max-w-[52ch] text-base leading-relaxed text-fg/85 md:text-lg">
-                {p}
-              </p>
-            ))}
+            <Eyebrow trailing>{name.label}</Eyebrow>
+            <div className="mt-6">
+              <NameFold word={name.word} keep={name.keep} />
+            </div>
+            <p className="mt-6 max-w-[52ch] text-base leading-relaxed text-fg/85 md:text-lg">{name.body}</p>
+            <p className="mt-6 max-w-[40ch] font-display text-[clamp(1.25rem,2.2vw,1.75rem)] leading-snug font-bold">
+              {name.echo.lead} <span className="text-accent">{name.echo.accent}</span>{" "}
+              <span className="font-sans font-normal text-fg/70">{name.echo.after}</span>
+            </p>
+            <p className="mt-6 max-w-[52ch] font-mono text-sm leading-relaxed text-muted">{name.today}</p>
           </Reveal>
         </div>
       </Container>

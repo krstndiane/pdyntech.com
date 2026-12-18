@@ -97,12 +97,19 @@ export const pages = {
     eyebrow: "ABOUT",
     headline: { lead: "Built on one word:", accent: "Padayon." },
     sub: "Padayon means keep going.",
-    story: {
-      label: "OUR STORY",
-      body: [
-        "PDYN Technologies (Padayon Tech) turns difficult situations into practical, profitable solutions. \u201cPadayon\u201d means \u201ckeep going,\u201d and that is the company's purpose: to be the steady reminder that keeps people moving forward.",
-        "What began as a small business selling bracelets, phone charms, and food grew into a tech venture when its founder started building software for problems she saw in her community. Today PDYN builds apps, offers software services and professional writing, and sells e-books.",
-      ],
+    /** Right column of About: where the name comes from. */
+    name: {
+      label: "THE NAME",
+      word: "Padayon",
+      /** Letters that stay when the vowels fold away: P, D, Y, N. */
+      keep: [0, 2, 4, 6],
+      body: "PDYN is Padayon with the vowels taken out. Padayon is Visayan for \u201ckeep going,\u201d and that is the company\u2019s purpose: to be a steady reminder that keeps people moving forward.",
+      echo: {
+        lead: "Say it out loud, and PDYN sounds a lot like",
+        accent: "\u201cPa\u2011Diane.\u201d",
+        after: "The name keeps its founder in it, too.",
+      },
+      today: "Today PDYN builds apps, offers software services and professional writing, and sells e-books.",
     },
     /** Second beat of the About section. Layout: docs/reference/dia-notes-2026-12-18/4-vision-mission.png */
     visionMission: {
