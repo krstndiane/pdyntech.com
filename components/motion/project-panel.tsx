@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useId, useLayoutEffect, useRef } from "react";
+import { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
 import type { Project } from "@/content/projects";
 import { BrowserChrome, shotFor } from "./project-card";
 import { ProjectLogo } from "./project-logo";
@@ -126,17 +126,7 @@ export function ProjectPanel({ project, getOrigin, reduced, onClosed }: ProjectP
             </svg>
           </button>
 
-          {shotFor(project.slug) && (
-            <div aria-hidden="true" className="relative aspect-[16/7] max-h-[34svh] w-full border-b border-line">
-              <Image
-                src={shotFor(project.slug)!}
-                alt=""
-                fill
-                sizes="(min-width: 800px) 768px, 100vw"
-                className="object-cover object-left-top"
-              />
-            </div>
-          )}
+          <PanelMedia project={project} />
 
           <div className="relative p-6 sm:p-10">
             {project.featured && (
@@ -159,18 +149,90 @@ export function ProjectPanel({ project, getOrigin, reduced, onClosed }: ProjectP
               </dl>
             )}
 
-            <a
-              href={project.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="relative mt-8 inline-flex items-center gap-2 rounded-button bg-accent px-5 py-3 font-medium text-on-accent transition-colors hover:bg-accent-hover"
-            >
-              Visit {project.domain} <span aria-hidden="true">↗</span>
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
+            <div className="relative mt-8 flex flex-wrap gap-3">
+              <a
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-button bg-accent px-5 py-3 font-medium text-on-accent transition-colors hover:bg-accent-hover"
+              >
+                Visit {project.domain} <span aria-hidden="true">↗</span>
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+              {project.demo && (
+                <a
+                  href={project.demo.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-button border border-fg/80 px-5 py-3 font-medium text-fg transition-colors hover:bg-fg/10"
+                >
+                  Watch demo <span aria-hidden="true">↗</span>
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              )}
+            </div>
           </div>
         </div>
       </div>
     </dialog>
+  );
+}
+
+/**
+ * Top of the panel: the product's landing page. With a demo, a play button
+ * over it swaps in the video player (loaded only on click, so opening the
+ * panel stays light).
+ */
+function PanelMedia({ project }: { project: Project }) {
+  const shot = shotFor(project.slug);
+  const demo = project.demo;
+  const [playing, setPlaying] = useState(false);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+
+  if (playing && demo) {
+    const src = demo.embed.includes("youtube") ? `${demo.embed}?autoplay=1&rel=0` : demo.embed;
+    return (
+      <div className="relative aspect-video w-full border-b border-line bg-void">
+        <iframe
+          ref={frameRef}
+          src={src}
+          title={`${project.name} demo video`}
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+          onLoad={() => frameRef.current?.focus()}
+          className="absolute inset-0 size-full"
+        />
+      </div>
+    );
+  }
+
+  if (!shot && !demo) return null;
+
+  return (
+    <div className="relative aspect-[16/7] max-h-[34svh] w-full border-b border-line bg-void">
+      {shot && (
+        <Image
+          src={shot}
+          alt=""
+          fill
+          sizes="(min-width: 800px) 768px, 100vw"
+          className="object-cover object-left-top"
+        />
+      )}
+      {demo && (
+        <button
+          type="button"
+          onClick={() => setPlaying(true)}
+          className="group absolute inset-0 grid place-items-center bg-void/40 transition-colors hover:bg-void/20"
+        >
+          <span className="flex items-center gap-2.5 rounded-full bg-accent px-5 py-3 font-medium text-on-accent shadow-lift transition-colors group-hover:bg-accent-hover">
+            <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden="true">
+              <path d="M7 4.5v15l12.5-7.5z" />
+            </svg>
+            Watch the {project.name} demo
+          </span>
+        </button>
+      )}
+    </div>
   );
 }

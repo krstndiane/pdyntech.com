@@ -79,6 +79,14 @@ export function ProjectCardFace({ project }: { project: Project }) {
               {project.name}
             </span>
           </span>
+          {project.demo && (
+            <span className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full border border-line-strong px-2.5 py-1 font-mono text-[10px] tracking-[0.12em] text-muted uppercase">
+              <svg viewBox="0 0 24 24" className="size-2.5" fill="currentColor" aria-hidden="true">
+                <path d="M7 4.5v15l12.5-7.5z" />
+              </svg>
+              Demo
+            </span>
+          )}
         </span>
         <span className="mt-2.5 line-clamp-2 block text-xs leading-snug text-muted sm:text-sm">{project.summary}</span>
       </span>

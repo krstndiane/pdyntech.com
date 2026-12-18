@@ -27,6 +27,15 @@ export type Project = {
   /** Badge text on the featured card. */
   badge?: string;
   award?: Award;
+  /** Product demo video, if there is one. */
+  demo?: Demo;
+};
+
+export type Demo = {
+  /** Page to watch it on (opens in a new tab). */
+  url: string;
+  /** Embeddable player URL (YouTube nocookie or Google Drive preview). */
+  embed: string;
 };
 
 export type Award = {
@@ -57,6 +66,7 @@ export const projects: Project[] = [
     familyMark: "/brand/sinag-mark.svg",
     icon: "sun",
     featured: false,
+    demo: { url: "https://youtu.be/lu_vhRlcOMg", embed: "https://www.youtube-nocookie.com/embed/lu_vhRlcOMg" },
   },
   {
     slug: "segue",
@@ -69,6 +79,7 @@ export const projects: Project[] = [
     familyMark: "/brand/segue-mark.svg",
     icon: "route",
     featured: false,
+    demo: { url: "https://youtu.be/SVCkKIFtFAw", embed: "https://www.youtube-nocookie.com/embed/SVCkKIFtFAw" },
   },
   {
     slug: "imy",
@@ -94,6 +105,10 @@ export const projects: Project[] = [
     familyMark: "/brand/sailo-mark.svg",
     icon: "sailboat",
     featured: true,
+    demo: {
+      url: "https://drive.google.com/file/d/1Cr3ncFfuCpBHOgGlcBWTrQGCC-COpCrC/view",
+      embed: "https://drive.google.com/file/d/1Cr3ncFfuCpBHOgGlcBWTrQGCC-COpCrC/preview",
+    },
     badge: "3rd Place · VELO × NOIR Finals",
     award: {
       placement: "3rd Place",
