@@ -30,11 +30,11 @@ function Chapter({ chapter, index }: { chapter: StoryChapter; index: number }) {
           animation whenever data-reached is added again). */}
       <span
         aria-hidden="true"
-        className="relative z-10 col-start-1 mt-1.5 grid size-5 place-items-center justify-self-center rounded-full border-2 border-line-strong bg-bg transition-[border-color,box-shadow] duration-500 group-data-reached/ch:border-accent group-data-reached/ch:shadow-[0_0_14px_1px_var(--pdyn-accent)] lg:col-start-2"
+        className="relative z-10 col-start-1 mt-0.5 grid size-7 place-items-center justify-self-center rounded-full border-[3px] border-line-strong bg-bg transition-[border-color,box-shadow] duration-500 group-data-reached/ch:border-[var(--pdyn-marker-light)] group-data-reached/ch:shadow-[0_0_28px_6px_var(--pdyn-marker-glow)] lg:col-start-2"
       >
-        <span className="pdyn-marker-pulse pointer-events-none absolute -inset-0.5 rounded-full bg-accent opacity-0" />
-        <span className="pdyn-marker-pulse pdyn-marker-pulse-late pointer-events-none absolute -inset-0.5 rounded-full border-2 border-accent opacity-0" />
-        <span className="size-2 scale-0 rounded-full bg-accent transition-transform duration-500 ease-pdyn group-data-reached/ch:scale-100" />
+        <span className="pdyn-marker-pulse pointer-events-none absolute -inset-[3px] rounded-full bg-[var(--pdyn-marker-light)] opacity-0" />
+        <span className="pdyn-marker-pulse pdyn-marker-pulse-late pointer-events-none absolute -inset-[3px] rounded-full border-2 border-[var(--pdyn-marker-light)] opacity-0" />
+        <span className="size-3 scale-0 rounded-full bg-[var(--pdyn-marker-light)] transition-transform duration-500 ease-pdyn group-data-reached/ch:scale-100" />
       </span>
 
       <p className="col-start-2 row-start-1 font-mono text-xs tracking-eyebrow text-muted uppercase lg:col-start-1 lg:mt-1 lg:text-right">

@@ -115,7 +115,12 @@ body {
 }
 
 /* Story timeline: a marker flares each time the line reaches it. The
-   animation restarts whenever its chapter regains [data-reached]. */
+   animation restarts whenever its chapter regains [data-reached].
+   A lighter tint of the accent (no new hex) reads clearly on the dark ground. */
+:root {
+  --pdyn-marker-light: color-mix(in srgb, var(--pdyn-accent) 72%, var(--pdyn-fg));
+  --pdyn-marker-glow: color-mix(in srgb, var(--pdyn-marker-light) 75%, transparent);
+}
 [data-reached] .pdyn-marker-pulse {
   animation: pdyn-marker-pulse 900ms var(--pdyn-ease-out) both;
 }
@@ -127,12 +132,12 @@ body {
 
 @keyframes pdyn-marker-pulse {
   0% {
-    opacity: 0.7;
+    opacity: 0.9;
     transform: scale(1);
   }
   100% {
     opacity: 0;
-    transform: scale(3.2);
+    transform: scale(3.6);
   }
 }
 
