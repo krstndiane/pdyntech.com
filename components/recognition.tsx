@@ -90,9 +90,6 @@ export function Recognition() {
           </section>
         </Reveal>
       </Container>
-      <div data-band aria-hidden="true" className="mt-14 grid h-[calc(8vw+3rem)] items-center overflow-clip">
-        <div data-beat className="relative -left-[4%] h-7 w-[154%] -rotate-4 bg-fg md:h-12" />
-      </div>
     </section>
   );
 }

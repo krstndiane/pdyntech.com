@@ -22,7 +22,7 @@ export default function Home() {
     <main className="flex-1 overflow-x-clip">
       <IntroScreen />
       <section id="top" className="relative flex min-h-svh scroll-mt-(--nav-h) pt-(--nav-h)">
-        <div data-beat data-bloom className="pointer-events-none absolute inset-0 overflow-clip"><HeroBackground /></div>
+        <div data-beat data-bloom className="pointer-events-none absolute isolate inset-0 overflow-clip"><HeroBackground /></div>
         <Container wide className="relative grid grid-rows-[auto_1fr] items-center gap-12 pt-12 pb-24 sm:pt-16 lg:grid-cols-[69%_1fr] lg:grid-rows-1 lg:gap-0 lg:pt-10 lg:pb-32">
           <div data-copy data-beat className="focus-within:opacity-100!">
             <Eyebrow>{eyebrow}</Eyebrow>
@@ -37,11 +37,11 @@ export default function Home() {
           </div>
 
           <div className="relative flex items-center justify-center lg:-mt-6">
-            <div aria-hidden="true" className="bg-glow animate-breathe absolute -mt-16 size-[34rem] rounded-full lg:size-[42rem]" />
+            <div aria-hidden="true" className="bg-glow pointer-events-none animate-breathe absolute -mt-16 size-[34rem] rounded-full lg:size-[42rem]" />
             <LogoLockup />
           </div>
         </Container>
-        <a data-beat href={primary.href} aria-label={primary.label} className="absolute bottom-3 left-1/2 focus-visible:opacity-100! grid size-11 -translate-x-1/2 place-items-center motion-safe:transition-transform motion-safe:hover:translate-y-1">
+        <a data-chevron data-beat href={primary.href} aria-label={primary.label} className="absolute bottom-3 left-1/2 focus-visible:opacity-100! grid size-11 -translate-x-1/2 place-items-center motion-safe:transition-transform motion-safe:hover:translate-y-1">
           <svg aria-hidden="true" width="20" height="12" viewBox="0 0 20 12" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="m2 2 8 8 8-8" />
           </svg>

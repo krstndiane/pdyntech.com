@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { submitNative } from "@/app/contact-action";
+import { useActionState, useState, type FormEvent } from "react";
 import { pages } from "@/content/site";
 import {
   CONTACT_ENDPOINT,
@@ -22,7 +23,11 @@ const fields = [
 ] as const;
 
 export function ContactForm() {
-  const [state, setState] = useState<FormState>({ status: "idle" });
+  const [native, action] = useActionState(submitNative, null, "/#contact");
+  const [state, setState] = useState<FormState>(() => {
+    if (!native) return { status: "idle" };
+    return native.ok ? { status: "success" } : { status: "error", ...native };
+  });
   const pending = state.status === "submitting";
 
   async function submitForm(event: FormEvent<HTMLFormElement>) {
@@ -72,8 +77,7 @@ export function ContactForm() {
 
   return (
     <form
-      method="post"
-      action={CONTACT_ENDPOINT}
+      action={action}
       onSubmit={submitForm}
       className="rounded-card border border-line bg-surface p-4 lg:p-5"
     >

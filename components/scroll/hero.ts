@@ -7,11 +7,14 @@ export function entrance() {
   function start() {
     if (html.dataset.pdynIntro !== "done") return;
     observer.disconnect();
-    if (scrollY > 8) return;
+    if (scrollY > 8 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const easing = getComputedStyle(html).getPropertyValue("--pdyn-ease-out").trim();
-    document.querySelectorAll("[data-rise]").forEach((el, index) => {
-      el.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }],
+    document.querySelectorAll<HTMLElement>("[data-rise]").forEach((el, index) => {
+      // Inline text only needs its own transform box while rising.
+      if (el.tagName === "SPAN") el.style.display = "inline-block";
+      const animation = el.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }],
         { duration: 600, easing, delay: index * 80, fill: "backwards" });
+      animation.onfinish = () => el.style.removeProperty("display");
     });
   }
   observer.observe(html, { attributes: true, attributeFilter: ["data-pdyn-intro"] });
@@ -26,7 +29,7 @@ export function hero(section: HTMLElement) {
   const wordmark = find("[data-lockup] > img");
   const text = find("[data-copy]");
   const bloom = find("[data-bloom]");
-  const arrow = find("a:last-child[aria-label]");
+  const arrow = find("[data-chevron]");
   const nav = document.querySelector<HTMLElement>("[data-nav-logo]")!;
   const desktop = matchMedia("(min-width: 1024px)").matches;
   const from = find("[data-tile]").getBoundingClientRect();

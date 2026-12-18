@@ -5,7 +5,6 @@ import { site } from "@/content/site";
 import { Button } from "./button";
 
 export function SiteNavLinks() {
-
   return (
     <>
       <nav aria-label="Primary" className="hidden items-center gap-6 md:flex lg:gap-9">

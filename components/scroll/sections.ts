@@ -25,13 +25,6 @@ export function recognition(section: HTMLElement) {
   };
 }
 
-export function stripe(el: HTMLElement) {
-  const bar = el.firstElementChild as HTMLElement;
-  return (p: number) => {
-    bar.style.transform = `translateX(${-30*(1-p)}%)`;
-  };
-}
-
 export function vision(section: HTMLElement) {
   const words = section.querySelectorAll<HTMLElement>("[data-word]");
   let last = -1;

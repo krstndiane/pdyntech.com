@@ -37,12 +37,12 @@
 
 @media (prefers-reduced-motion: no-preference) {
   :global([data-scroll-ready]) .stage {
-    height: calc(100svh + 4 * 55svh);
+    height: calc(100svh + 5 * 55svh);
   }
 
   @media (min-width: 640px) {
     :global([data-scroll-ready]) .stage {
-      height: calc(100svh + 4 * 70svh);
+      height: calc(100svh + 5 * 70svh);
     }
   }
 
@@ -60,9 +60,24 @@
     min-width: 0;
   }
 
+  :global([data-scroll-ready]) .pin .showcase {
+    align-self: stretch;
+    min-height: 0;
+    padding-top: min(13svh, 8rem);
+  }
+
   :global([data-scroll-ready]) .pin h2 {
-    translate: 0 -13svh;
+    align-self: start;
+    margin-top: max(5.5rem, 13svh);
     padding-inline: 3%;
+  }
+
+  @media (min-width: 640px) {
+    :global([data-scroll-ready]) .pin h2 {
+      width: 120%;
+      margin-inline: -10%;
+      scale: 0.82 1;
+    }
   }
 
   :global([data-scroll-ready]) .pin .showcase:has(> ul) + .fallback {

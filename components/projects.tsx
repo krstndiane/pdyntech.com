@@ -21,7 +21,7 @@ export function Projects() {
       </Container>
       <ProjectStage />
       <Container wide>
-        <div className="mt-5 grid gap-4 md:grid-cols-2">
+        <div className="mt-5 grid gap-4 md:grid-cols-2 md:[&>*:last-child:nth-child(odd)]:col-span-2">
           {projects.map((project, index) => (
             <Reveal key={project.slug} delay={index * 80}>
               <Card featured={project.featured} className="flex h-full gap-4 p-4 font-mono lg:gap-5 lg:p-5">

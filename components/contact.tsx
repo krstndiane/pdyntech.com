@@ -10,10 +10,11 @@ import { pages } from "@/content/site";
 export function Contact() {
   const copy = pages.contact;
 
-
   return (
     <section id="contact" className="relative isolate scroll-mt-(--nav-h) min-h-[calc(100svh-var(--nav-h)-4rem)] py-6 lg:pt-8">
-      <HeroBackground />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-clip mask-t-from-80%">
+        <div className="animate-breathe absolute inset-0"><HeroBackground /></div>
+      </div>
       <Container wide className="relative py-10 lg:pb-5">
         <Eyebrow>{copy.eyebrow}</Eyebrow>
         <Headline {...copy.headline} />
