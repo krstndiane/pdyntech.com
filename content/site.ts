@@ -5,7 +5,6 @@
  * Dia's notes in docs/reference/dia-notes-2026-12-18/ (single-page site, no team, vision & mission).
  */
 
-import { featuredProject } from "./projects";
 
 export type Person = {
   name: string;
@@ -66,7 +65,6 @@ export const site = {
   /** Single-page site: every nav item is an anchor on "/". `id` matches the section element id. */
   nav: [
     { label: "Projects", href: "/#projects", id: "projects" },
-    { label: "Recognition", href: "/#recognition", id: "recognition" },
     { label: "About", href: "/#about", id: "about" },
     { label: "Contact", href: "/#contact", id: "contact" },
   ] satisfies (NavItem & { id: string })[],
@@ -86,12 +84,6 @@ export const pages = {
     eyebrow: "PROJECTS",
     headline: { lead: "Six products, one", accent: "way forward." },
     sub: "Built by PDYN Technologies, also known as Padayon Tech.",
-  },
-  recognition: {
-    eyebrow: "RECOGNITION",
-    headline: { lead: "Sailo takes", accent: "3rd Place." },
-    cta: { label: "View Sailo demo", href: featuredProject.url, external: true },
-    alsoLabel: "ALSO",
   },
   about: {
     eyebrow: "ABOUT",

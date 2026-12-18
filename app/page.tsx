@@ -3,7 +3,6 @@ import { About, VisionMission } from "@/components/about";
 import { StoryTeaser } from "@/components/story/story-page";
 import { Contact } from "@/components/contact";
 import { Projects } from "@/components/projects";
-import { Recognition } from "@/components/recognition";
 import { PageScroll } from "@/components/scroll";
 import { Button } from "@/components/button";
 import { Container } from "@/components/container";
@@ -52,7 +51,6 @@ export default function Home() {
       </section>
 
       <Projects />
-      <Recognition />
       <About />
       <StoryTeaser />
       <section aria-label="Vision and mission" className="relative isolate">

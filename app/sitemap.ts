@@ -5,7 +5,6 @@ import { site } from "@/content/site";
 const paths = [
   "/",
   "/projects",
-  "/recognition",
   "/about",
   "/contact",
   "/story",

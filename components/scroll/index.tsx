@@ -2,15 +2,14 @@
 
 import { useEffect } from "react";
 import { watchSections } from "./navigation";
-import { recognition, vision, wipe } from "./sections";
+import { vision, wipe } from "./sections";
 import { stage } from "./stage";
 import { entrance, hero, range } from "./hero";
 
 type Beat = (element: HTMLElement, viewport: number) => (progress: number) => void;
 const beats: [string, Beat][] = [
   ["#top", hero],
-  ["#recognition, [data-founder], #contact", wipe],
-  ["#recognition", recognition],
+  ["[data-founder], #contact", wipe],
   ["[data-vision]", vision],
   ["[data-pdyn-scroll-stage]", stage],
 ];
