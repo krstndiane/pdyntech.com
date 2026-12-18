@@ -25,16 +25,17 @@ export function About() {
 
         <div className="mt-6 grid gap-10 lg:grid-cols-[46%_1fr] lg:gap-12">
           <Reveal>
-            <Card className="flex flex-col items-start gap-4 p-5 sm:flex-row sm:items-center sm:gap-8 sm:p-6 xl:gap-10">
-              <span className="shrink-0 [&_img]:size-20 sm:[&_img]:size-28">
-                {founder.photo ? (
-                  <Image src={founder.photo} alt={founder.name} width={224} height={224} sizes="(min-width: 640px) 112px, 80px"
-                    className="rounded-mark object-cover shadow-lift" />
-                ) : (
-                  <LogoMark size={112} />
-                )}
-              </span>
-              <div className="min-w-0">
+            {/* Photo runs the full height of the text beside it (name to links). */}
+            <Card className="flex flex-col gap-5 p-5 sm:flex-row sm:items-stretch sm:gap-6 sm:p-6 xl:gap-8">
+              {founder.photo ? (
+                <span className="relative aspect-square w-28 shrink-0 overflow-hidden rounded-card shadow-lift sm:aspect-auto sm:w-40 xl:w-48">
+                  <Image src={founder.photo} alt={founder.name} fill sizes="(min-width: 1280px) 12rem, (min-width: 640px) 10rem, 7rem"
+                    className="object-cover object-[50%_30%]" />
+                </span>
+              ) : (
+                <span className="shrink-0 self-center"><LogoMark size={112} /></span>
+              )}
+              <div className="min-w-0 flex-1">
                 <h3 className="font-sans text-xl font-semibold sm:text-2xl xl:text-[1.75rem]">{founder.name}</h3>
                 {founder.role ? <p className="mt-2 font-mono text-xs uppercase tracking-[0.15em] text-muted sm:text-sm">{founder.role}</p> : null}
                 {founder.descriptors ? (
