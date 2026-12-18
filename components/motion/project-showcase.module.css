@@ -1,0 +1,140 @@
+/* 3D showcase stage. Slide transforms are written by JS each frame; the
+   server HTML carries the initial pose inline so the layout is right pre-JS. */
+
+.viewport {
+  perspective: 1100px;
+  touch-action: pan-y; /* vertical page scroll stays native; horizontal drags are ours */
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.viewport[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.slide {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(76vw, 560px);
+  aspect-ratio: 5 / 6;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+@media (min-width: 640px) {
+  .viewport {
+    perspective: 1600px;
+  }
+  .slide {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+/* Inside the page's scroll stage (a sticky 100svh viewport): fill it, drop the
+   boxed look and our own giant name (the page's giant headline sits behind),
+   and drop drag + the auto-rotation toggle (scroll is the input there). */
+:global([data-pdyn-scroll-stage]) .root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+:global([data-pdyn-scroll-stage]) .viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  cursor: auto;
+}
+
+:global([data-pdyn-scroll-stage]) .backdropName,
+:global([data-pdyn-scroll-stage]) .pause {
+  display: none;
+}
+
+:global([data-pdyn-scroll-stage]) .controls {
+  padding-bottom: max(2rem, env(safe-area-inset-bottom));
+}
+
+/* Giant project name behind the cards, crossfading on change. */
+.backdropName {
+  animation: name-in 700ms var(--pdyn-ease-out) both;
+}
+
+@keyframes name-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+}
+
+/* Reduced motion: no tilt, no drift. A plain horizontal snap-scroll row. */
+@media (prefers-reduced-motion: reduce) {
+  .viewport {
+    display: flex;
+    gap: 1rem;
+    height: auto;
+    padding: 1.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    perspective: none;
+    cursor: auto;
+    touch-action: auto;
+    user-select: auto;
+    -webkit-user-select: auto;
+  }
+  .slide {
+    position: relative;
+    left: auto;
+    top: auto;
+    flex: 0 0 min(80vw, 440px);
+    aspect-ratio: auto;
+    min-height: 300px;
+    transform: none !important;
+    opacity: 1 !important;
+    z-index: auto !important;
+    will-change: auto;
+    scroll-snap-align: center;
+  }
+  .backdropName {
+    animation: none;
+  }
+}
+
+/* ---------- Expanded panel (<dialog>) ---------- */
+
+.panel::backdrop {
+  /* No backdrop-filter: blurring the whole viewport is too costly on phones. */
+  background: color-mix(in srgb, var(--pdyn-void) 86%, transparent);
+  animation: backdrop-in 320ms var(--pdyn-ease-out);
+}
+
+.panel[data-closing="true"]::backdrop {
+  animation: backdrop-out 340ms var(--pdyn-ease-out) forwards;
+}
+
+:global(html):has(.panel[open]) {
+  overflow: hidden;
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel::backdrop {
+    animation: none;
+  }
+}

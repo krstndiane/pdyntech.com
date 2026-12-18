@@ -4,7 +4,7 @@
  */
 
 /** Thin line icon shown top-left on project cards (BRAND.md §5). */
-export type ProjectIcon = "sun" | "route" | "chat" | "sailboat";
+export type ProjectIcon = "sun" | "route" | "chat" | "sailboat" | "river";
 
 export type Project = {
   slug: string;
@@ -21,12 +21,21 @@ export type Project = {
   icon: ProjectIcon;
   /** The product's own original app logo (Dia's file). Use this on cards and in the showcase. */
   logo: string;
-  /** PDYN-style family mark (white tile, black glyph). Not used on the site yet. */
-  familyMark: string;
+  /** PDYN-style family mark (white tile, black glyph), where one exists. Not used on the site yet. */
+  familyMark?: string;
   featured: boolean;
   /** Badge text on the featured card. */
   badge?: string;
   award?: Award;
+  /** Product demo video, if there is one. */
+  demo?: Demo;
+};
+
+export type Demo = {
+  /** Page to watch it on (opens in a new tab). */
+  url: string;
+  /** Player URL: YouTube nocookie or Google Drive preview (iframe), or a local .mp4 (video). */
+  embed: string;
 };
 
 export type Award = {
@@ -57,6 +66,7 @@ export const projects: Project[] = [
     familyMark: "/brand/sinag-mark.svg",
     icon: "sun",
     featured: false,
+    demo: { url: "https://youtu.be/lu_vhRlcOMg", embed: "https://www.youtube-nocookie.com/embed/lu_vhRlcOMg" },
   },
   {
     slug: "segue",
@@ -69,6 +79,7 @@ export const projects: Project[] = [
     familyMark: "/brand/segue-mark.svg",
     icon: "route",
     featured: false,
+    demo: { url: "https://youtu.be/SVCkKIFtFAw", embed: "https://www.youtube-nocookie.com/embed/SVCkKIFtFAw" },
   },
   {
     slug: "imy",
@@ -94,12 +105,30 @@ export const projects: Project[] = [
     familyMark: "/brand/sailo-mark.svg",
     icon: "sailboat",
     featured: true,
+    demo: {
+      url: "https://drive.google.com/file/d/1Cr3ncFfuCpBHOgGlcBWTrQGCC-COpCrC/view",
+      embed: "https://drive.google.com/file/d/1Cr3ncFfuCpBHOgGlcBWTrQGCC-COpCrC/preview",
+    },
     badge: "3rd Place · VELO × NOIR Finals",
     award: {
       placement: "3rd Place",
       event: "VELO x NOIR Agentic Payment Hackathon Finals",
       detail: "3rd of 15 finalists, 100+ participants",
     },
+  },
+  {
+    slug: "bantay-ilog",
+    name: "Bantay Ilog",
+    category: "PHYSICAL AI",
+    summary: "An old phone that watches the river and warns neighbors early.",
+    // No live site yet: the card links to the repo.
+    domain: "github.com/krstndiane/bantay-ilog",
+    url: "https://github.com/krstndiane/bantay-ilog",
+    icon: "river",
+    // The app's own icon (public/icon.svg in the repo), rendered at 512px.
+    logo: "/showcase/bantay-ilog-logo.png",
+    featured: false,
+    demo: { url: "/showcase/bantay-ilog-demo.mp4", embed: "/showcase/bantay-ilog-demo.mp4" },
   },
 ];
 
