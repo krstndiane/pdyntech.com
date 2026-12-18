@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Card } from "@/components/card";
 import { ContactIcon } from "@/components/contact-icon";
 import { Container } from "@/components/container";
@@ -24,8 +25,13 @@ export function About() {
         <div className="mt-6 grid gap-10 lg:grid-cols-[46%_1fr] lg:gap-12">
           <Reveal>
             <Card className="flex flex-col items-start gap-4 p-5 sm:flex-row sm:items-center sm:gap-8 sm:p-6 xl:gap-10">
-              <span className="shrink-0 [&_img]:size-16 sm:[&_img]:size-28">
-                <LogoMark size={112} />
+              <span className="shrink-0 [&_img]:size-20 sm:[&_img]:size-28">
+                {founder.photo ? (
+                  <Image src={founder.photo} alt={founder.name} width={224} height={224} sizes="(min-width: 640px) 112px, 80px"
+                    className="rounded-mark object-cover shadow-lift" />
+                ) : (
+                  <LogoMark size={112} />
+                )}
               </span>
               <div className="min-w-0">
                 <h3 className="font-sans text-xl font-semibold sm:text-2xl xl:text-[1.75rem]">{founder.name}</h3>

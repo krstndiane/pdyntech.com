@@ -13,6 +13,8 @@ export type Person = {
   /** Current roles, one per line. */
   descriptors?: string[];
   affiliation?: string;
+  /** Portrait, square, under public/. */
+  photo?: string;
   /** Personal profiles. */
   links?: { label: string; href: string; icon: "facebook" | "linkedin" }[];
 };
@@ -43,6 +45,7 @@ export const site = {
   founder: {
     name: "Kristina Diane Aviles",
     role: "Founder & CEO",
+    photo: "/team/founder.jpg",
     descriptors: [
       "IT Student, Polytechnic University of the Philippines, Sta. Mesa",
       "Software Engineer Intern, Tutorials Dojo",
@@ -81,7 +84,7 @@ export const pages = {
   },
   projects: {
     eyebrow: "PROJECTS",
-    headline: { lead: "Five products, one", accent: "way forward." },
+    headline: { lead: "Six products, one", accent: "way forward." },
     sub: "Built by PDYN Technologies, also known as Padayon Tech.",
   },
   recognition: {
