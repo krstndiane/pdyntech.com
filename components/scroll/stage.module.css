@@ -37,12 +37,12 @@
 
 @media (prefers-reduced-motion: no-preference) {
   :global([data-scroll-ready]) .stage {
-    height: calc(100svh + 4 * 55svh);
+    height: calc(100svh + 5 * 55svh);
   }
 
   @media (min-width: 640px) {
     :global([data-scroll-ready]) .stage {
-      height: calc(100svh + 4 * 70svh);
+      height: calc(100svh + 5 * 70svh);
     }
   }
 
