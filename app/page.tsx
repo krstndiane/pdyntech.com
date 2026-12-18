@@ -1,6 +1,6 @@
 import { ViewTransition } from "react";
 import { About, VisionMission } from "@/components/about";
-import { StorySection } from "@/components/story/story-page";
+import { StoryTeaser } from "@/components/story/story-page";
 import { Contact } from "@/components/contact";
 import { Projects } from "@/components/projects";
 import { Recognition } from "@/components/recognition";
@@ -54,7 +54,7 @@ export default function Home() {
       <Projects />
       <Recognition />
       <About />
-      <StorySection />
+      <StoryTeaser />
       <section aria-label="Vision and mission" className="relative isolate">
         <VisionMission />
       </section>

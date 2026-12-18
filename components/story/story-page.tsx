@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { projects } from "@/content/projects";
 import { story, type StoryChapter } from "@/content/story";
 import { Container } from "../container";
@@ -9,7 +10,7 @@ import { LogoMark } from "../logo";
 import { Reveal } from "../motion";
 import { StoryScroll } from "./story-scroll";
 
-// The story section on the home page (#story): a header, then a vertical timeline whose orange line fills
+// The story lives on its own page (/story): a header, then a vertical timeline whose orange line fills
 // as you scroll (StoryScroll), each chapter lighting its marker as it passes
 // the middle of the screen, and a closing note in Diane's words.
 
@@ -104,71 +105,145 @@ function Chapter({ chapter, index }: { chapter: StoryChapter; index: number }) {
   );
 }
 
-export function StorySection() {
-  const { closing } = story;
+/** "Our story / From a food stall to PDYN Tech." Shared by the home teaser and
+ *  the story page; the headline morphs between them on navigation. */
+function StoryHeader({ level }: { level: "h1" | "h2" }) {
+  const Heading = level;
+  return (
+    <>
+      <Eyebrow>{story.eyebrow}</Eyebrow>
+      <ViewTransition name="story-title" share="morph" default="none">
+        <Heading id="story-title" tabIndex={-1}
+          className="mt-6 max-w-[14ch] font-display text-[clamp(2.5rem,7vw,5.5rem)] leading-[0.98] font-extrabold tracking-[-0.03em]">
+          {story.headline.lead} <span className="text-accent">{story.headline.accent}</span>
+        </Heading>
+      </ViewTransition>
+      <p className="mt-6 max-w-[44ch] text-lg text-muted sm:text-2xl">{story.sub}</p>
+    </>
+  );
+}
+
+/** Home page: just the opening, plus a clear way into the full story. */
+export function StoryTeaser() {
+  const n = story.chapters.length;
+  const first = story.chapters[0];
+  const last = story.chapters[n - 1];
   return (
     <section id="story" aria-labelledby="story-title" className="relative isolate scroll-mt-(--nav-h)">
-      <StoryScroll />
+      <HeroBackground />
+      <Container wide className="relative pt-20 pb-20 lg:pt-28 lg:pb-28">
+        <StoryHeader level="h2" />
 
-      {/* Header */}
-      <div data-story-hero className="relative isolate">
-        <HeroBackground />
-        <Container wide data-story-hero-inner className="relative pt-20 pb-10 lg:pt-28">
-          <Eyebrow>{story.eyebrow}</Eyebrow>
-          <h2 id="story-title" tabIndex={-1}
-            className="mt-6 max-w-[14ch] font-display text-[clamp(2.5rem,7vw,5.5rem)] leading-[0.98] font-extrabold tracking-[-0.03em]">
-            {story.headline.lead} <span className="text-accent">{story.headline.accent}</span>
-          </h2>
-          <p className="mt-6 max-w-[44ch] text-lg text-muted sm:text-2xl">{story.sub}</p>
-        </Container>
-      </div>
+        <Reveal className="mt-12">
+          <Link
+            href="/story"
+            className="group block rounded-panel border border-line bg-surface/70 p-6 transition-colors hover:border-line-strong sm:p-8"
+          >
+            <span className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs tracking-eyebrow uppercase">
+              <span className="text-muted">{n} chapters · {first.when} to now</span>
+              <span className="text-fg transition-colors group-hover:text-accent">Read the story <span aria-hidden="true">→</span></span>
+            </span>
 
-      {/* Timeline */}
-      <Container wide className="relative pt-10 pb-24">
-        <ol data-story-timeline className="relative">
-          {/* Rail: a faint track, and the orange fill driven by scroll. */}
-          <span aria-hidden="true" className="absolute top-2 bottom-0 left-[1.25rem] w-0.5 -translate-x-1/2 bg-line lg:left-[calc(11rem+2rem+1.5rem)]" />
-          <span aria-hidden="true" data-story-fill
-            className="absolute top-2 bottom-0 left-[1.25rem] w-0.5 origin-top -translate-x-1/2 bg-accent lg:left-[calc(11rem+2rem+1.5rem)]"
-            style={{ transform: "scaleY(0)" }} />
-          {/* Arrowhead riding the end of the fill, pointing down the timeline. */}
-          <svg aria-hidden="true" data-story-tip viewBox="0 0 16 10" fill="none"
-            className="absolute top-0 left-[1.25rem] z-20 h-2.5 w-4 text-accent opacity-0 lg:left-[calc(11rem+2rem+1.5rem)]"
-            style={{ transform: "translate(-50%, 0)" }}>
-            <path d="M1.5 1.5 L8 8 L14.5 1.5" stroke="currentColor" strokeWidth={2.5} strokeLinecap="square" strokeLinejoin="miter" />
-          </svg>
-          {story.chapters.map((chapter, i) => <Chapter key={chapter.title} chapter={chapter} index={i} />)}
-        </ol>
-      </Container>
-
-      {/* Closing, in Diane's words */}
-      <div aria-label="In her words" className="relative isolate">
-        <HeroBackground />
-        <Container wide className="grid items-center gap-12 py-20 lg:grid-cols-[minmax(0,1fr)_22rem] lg:py-28">
-          <Reveal>
-            <div className="max-w-[40ch] space-y-8">
-              <blockquote className="border-l-2 border-accent pl-5">
-                <p className="text-[clamp(1.125rem,2vw,1.5rem)] leading-snug text-fg/70">{closing.dream.setup}</p>
-                <p className="mt-3 font-display text-[clamp(1.75rem,3.5vw,2.75rem)] leading-[1.08] font-extrabold text-fg">
-                  {closing.dream.answer}
-                </p>
-              </blockquote>
-              {/* Set light, so the answer above stays the one bold line. */}
-              {closing.quotes.map((q) => (
-                <p key={q.slice(0, 24)} className="border-l-2 border-line-strong pl-5 text-[clamp(1.125rem,2vw,1.5rem)] leading-snug text-fg/70">
-                  &ldquo;{q}&rdquo;
-                </p>
+            {/* A mini timeline: the markers light up one by one on hover. */}
+            <span aria-hidden="true" className="relative mt-8 flex items-center justify-between">
+              <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-line" />
+              <span className="absolute inset-x-0 top-1/2 h-0.5 origin-left -translate-y-1/2 scale-x-0 bg-accent transition-transform duration-1000 ease-pdyn group-hover:scale-x-100 motion-reduce:transition-none" />
+              {story.chapters.map((c, i) => (
+                <span
+                  key={c.title}
+                  className="relative grid size-4 place-items-center rounded-full border-2 border-line-strong bg-bg transition-[border-color,box-shadow] duration-300 group-hover:border-[var(--pdyn-marker-light)] group-hover:shadow-[0_0_14px_2px_var(--pdyn-marker-glow)] sm:size-5"
+                  style={{ transitionDelay: `${i * 90}ms` }}
+                >
+                  <span className="size-1.5 scale-0 rounded-full bg-[var(--pdyn-marker-light)] transition-transform duration-300 group-hover:scale-100 sm:size-2"
+                    style={{ transitionDelay: `${i * 90}ms` }} />
+                </span>
               ))}
-            </div>
-            <p className="mt-10 font-mono text-sm tracking-[0.08em] text-muted">{closing.signoff}</p>
-            <p className="mt-2 font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-none font-extrabold text-accent">{closing.last}</p>
-          </Reveal>
-          <figure className="mx-auto w-full max-w-[22rem] overflow-hidden rounded-panel border border-line shadow-lift">
-            <Image data-parallax src={closing.image.src} alt={closing.image.alt} width={closing.image.width}
-              height={closing.image.height} sizes="22rem" className="h-auto w-full scale-110 will-change-transform" />
-          </figure>
-        </Container>
-      </div>
+              <svg viewBox="0 0 10 16" fill="none" className="relative ml-1 h-4 w-2.5 text-line-strong transition-colors duration-300 group-hover:text-accent"
+                style={{ transitionDelay: `${n * 90}ms` }}>
+                <path d="M1.5 1.5 L8 8 L1.5 14.5" stroke="currentColor" strokeWidth={2.5} strokeLinecap="square" strokeLinejoin="miter" />
+              </svg>
+            </span>
+
+            <span className="mt-4 flex justify-between gap-6 font-display text-sm font-bold sm:text-lg">
+              <span>{first.title}</span>
+              <span className="text-right text-muted">{last.title}</span>
+            </span>
+          </Link>
+        </Reveal>
+      </Container>
     </section>
+  );
+}
+
+/** The full story, its own page. */
+export function StoryPage() {
+  const { closing } = story;
+  return (
+    <ViewTransition enter="page-enter" exit="page-exit" default="none">
+      <main className="flex-1 overflow-x-clip pt-(--nav-h)">
+        <span aria-hidden="true" className="pdyn-route-sweep" />
+        <StoryScroll />
+
+        {/* Hero */}
+        <section data-story-hero aria-labelledby="story-title" className="relative isolate">
+          <HeroBackground seam={false} />
+          <Container wide data-story-hero-inner className="relative pt-10 pb-10 lg:pt-16">
+            <Link href="/#story" className="inline-flex items-center gap-2 font-mono text-sm text-muted transition-colors hover:text-fg">
+              <span aria-hidden="true">←</span> Back to home
+            </Link>
+            <div className="mt-10">
+              <StoryHeader level="h1" />
+            </div>
+          </Container>
+        </section>
+
+        {/* Timeline */}
+        <Container wide className="relative pt-10 pb-24">
+          <ol data-story-timeline className="relative">
+            {/* Rail: a faint track, and the orange fill driven by scroll. */}
+            <span aria-hidden="true" className="absolute top-2 bottom-0 left-[1.25rem] w-0.5 -translate-x-1/2 bg-line lg:left-[calc(11rem+2rem+1.5rem)]" />
+            <span aria-hidden="true" data-story-fill
+              className="absolute top-2 bottom-0 left-[1.25rem] w-0.5 origin-top -translate-x-1/2 bg-accent lg:left-[calc(11rem+2rem+1.5rem)]"
+              style={{ transform: "scaleY(0)" }} />
+            {/* Arrowhead riding the end of the fill, pointing down the timeline. */}
+            <svg aria-hidden="true" data-story-tip viewBox="0 0 16 10" fill="none"
+              className="absolute top-0 left-[1.25rem] z-20 h-2.5 w-4 text-accent opacity-0 lg:left-[calc(11rem+2rem+1.5rem)]"
+              style={{ transform: "translate(-50%, 0)" }}>
+              <path d="M1.5 1.5 L8 8 L14.5 1.5" stroke="currentColor" strokeWidth={2.5} strokeLinecap="square" strokeLinejoin="miter" />
+            </svg>
+            {story.chapters.map((chapter, i) => <Chapter key={chapter.title} chapter={chapter} index={i} />)}
+          </ol>
+        </Container>
+
+        {/* Closing, in Diane's words */}
+        <div aria-label="In her words" className="relative isolate">
+          <HeroBackground />
+          <Container wide className="grid items-center gap-12 py-20 lg:grid-cols-[minmax(0,1fr)_22rem] lg:py-28">
+            <Reveal>
+              <div className="max-w-[40ch] space-y-8">
+                <blockquote className="border-l-2 border-accent pl-5">
+                  <p className="text-[clamp(1.125rem,2vw,1.5rem)] leading-snug text-fg/70">{closing.dream.setup}</p>
+                  <p className="mt-3 font-display text-[clamp(1.75rem,3.5vw,2.75rem)] leading-[1.08] font-extrabold text-fg">
+                    {closing.dream.answer}
+                  </p>
+                </blockquote>
+                {/* Set light, so the answer above stays the one bold line. */}
+                {closing.quotes.map((q) => (
+                  <p key={q.slice(0, 24)} className="border-l-2 border-line-strong pl-5 text-[clamp(1.125rem,2vw,1.5rem)] leading-snug text-fg/70">
+                    &ldquo;{q}&rdquo;
+                  </p>
+                ))}
+              </div>
+              <p className="mt-10 font-mono text-sm tracking-[0.08em] text-muted">{closing.signoff}</p>
+              <p className="mt-2 font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-none font-extrabold text-accent">{closing.last}</p>
+            </Reveal>
+            <figure className="mx-auto w-full max-w-[22rem] overflow-hidden rounded-panel border border-line shadow-lift">
+              <Image data-parallax src={closing.image.src} alt={closing.image.alt} width={closing.image.width}
+                height={closing.image.height} sizes="22rem" className="h-auto w-full scale-110 will-change-transform" />
+            </figure>
+          </Container>
+        </div>
+      </main>
+    </ViewTransition>
   );
 }
