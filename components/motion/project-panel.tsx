@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
 import type { Project } from "@/content/projects";
 import { BrowserChrome, shotFor } from "./project-card";
@@ -171,6 +172,12 @@ export function ProjectPanel({ project, getOrigin, reduced, onClosed }: ProjectP
                 </a>
               )}
             </div>
+            <Link
+              href={`/projects/${project.slug}`}
+              className="relative mt-6 inline-flex items-center gap-2 font-mono text-sm text-muted underline-offset-4 transition-colors hover:text-fg hover:underline"
+            >
+              Read more about {project.name} <span aria-hidden="true">→</span>
+            </Link>
           </div>
         </div>
       </div>

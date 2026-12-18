@@ -91,6 +91,14 @@ function useScrollBeats() {
       resize.disconnect();
       cancelAnimationFrame(frame);
       html.removeAttribute("data-scroll-ready");
+      // The nav lives in the layout and outlives this page: hand it back
+      // clean, or the logo stays hidden (hero dock) on the next page.
+      header.removeAttribute("data-scrolled");
+      progress.style.removeProperty("transform");
+      header.querySelectorAll<HTMLElement>("[data-beat]").forEach(el => {
+        el.style.removeProperty("transform");
+        el.style.removeProperty("opacity");
+      });
       desktop.removeEventListener("change", reset);
       reduced.removeEventListener("change", reset);
       window.removeEventListener("scroll", request);
