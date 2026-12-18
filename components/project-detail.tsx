@@ -15,7 +15,7 @@ import { HeroBackground } from "./hero-background";
 const isRepo = (url: string) => url.includes("github.com/");
 
 /** Landing-page capture from public/showcase, if there is one. */
-const SHOTS = new Set(["sinag", "segue", "imy", "sailo", "bantay-ilog"]);
+const SHOTS = new Set(["sinag", "segue", "imy", "sailo", "bantay-ilog", "tulongai"]);
 
 function SectionTitle({ children }: { children: string }) {
   return <h2 className="font-mono text-sm tracking-eyebrow text-muted uppercase">{children}</h2>;
@@ -139,7 +139,7 @@ export function ProjectPage({
               <div className="mt-8 flex flex-wrap gap-3">
                 {(siteLive || repo) && (
                   <Button href={project.url} external arrow="↗">
-                    {repo ? "View the code" : `Visit ${project.domain}`}
+                    {repo ? "View the code" : project.domain.includes("/") ? "Visit the live site" : `Visit ${project.domain}`}
                   </Button>
                 )}
                 {project.demo && (
@@ -260,7 +260,7 @@ export function ProjectPage({
             </div>
             <div className="p-5">
               <dt className="font-mono text-xs tracking-eyebrow text-muted uppercase">Category</dt>
-              <dd className="mt-2 font-medium capitalize">{project.category.toLowerCase()}</dd>
+              <dd className="mt-2 font-mono text-sm tracking-[0.12em]">{project.category}</dd>
             </div>
             {detail.builtFor && (
               <div className="p-5">

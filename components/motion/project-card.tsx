@@ -8,7 +8,7 @@ import { ProjectLogo } from "./project-logo";
 //
 // Landing-page captures (1440x900, approved by Dia) live in
 // public/showcase/<slug>.jpg. A slug without a capture gets the plain face.
-const SHOTS: ReadonlySet<string> = new Set(["sinag", "segue", "imy", "sailo", "bantay-ilog"]);
+const SHOTS: ReadonlySet<string> = new Set(["sinag", "segue", "imy", "sailo", "bantay-ilog", "tulongai"]);
 
 /** URL of the project's landing-page capture, if there is one. */
 export function shotFor(slug: string): string | null {

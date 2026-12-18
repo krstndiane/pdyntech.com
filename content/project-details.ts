@@ -171,6 +171,50 @@ export const projectDetails: Record<string, ProjectDetail> = {
     links: [{ label: "Open the demo dashboard", href: "https://sailo.pdyntech.com/app" }],
   },
 
+  tulongai: {
+    status: { label: "Live beta", note: "A team hackathon build. It says who may qualify, then points people to the official agencies to verify." },
+    builtFor: "USAII Global AI Hackathon 2026, Undergraduate Track (team project)",
+    problem: "Public assistance programs are hard to navigate, so families miss help they may qualify for.",
+    overview: [
+      "TulongAI is an AI-powered benefits navigator. It helps Filipino families find out which of four major government assistance programs they may qualify for, with plain-language guidance and practical next steps.",
+      "Answer a few questions about your age, income, and household, or ask its chat assistant. It explains programs like 4Ps, PhilHealth, TUPAD, and SSS, and walks you through how to apply.",
+    ],
+    steps: {
+      title: "How it works",
+      items: [
+        { name: "Answer", text: "A few guided questions: age, monthly income, and household." },
+        { name: "Check", text: "Your answers are screened against four major programs." },
+        { name: "Explain", text: "It shows why each program may or may not match your household." },
+        { name: "Next step", text: "The documents you need and how to apply, to verify with the agency. When nothing matches, it suggests NGO or community help instead." },
+      ],
+    },
+    lists: [
+      {
+        title: "Programs it checks",
+        items: [
+          "4Ps: Pantawid Pamilyang Pilipino Program",
+          "PhilHealth: health insurance",
+          "TUPAD: emergency employment",
+          "SSS: social security",
+        ],
+      },
+      {
+        title: "Built with care",
+        items: [
+          "No final decisions. It says \u201cmay qualify\u201d and sends people to the official agency to verify.",
+          "Visible reasoning. People can see why a program does or doesn't match.",
+          "Human in the loop. A caseworker or agency officer still checks documents and current policy.",
+          "No dead ends. When no program matches, there's still a next step.",
+          "Free, with no signup.",
+        ],
+      },
+    ],
+    links: [
+      { label: "Devpost", href: "https://devpost.com/software/tulongai" },
+      { label: "USAII announcement", href: "https://www.linkedin.com/posts/usaii-globalaihackathon-globalaihackathon2026-share-7478168171397414912-dv5y/" },
+    ],
+  },
+
   "bantay-ilog": {
     status: { label: "Hackathon build", note: "Runs locally with a built-in demo. No public deployment yet." },
     builtFor: "Nebius x NVIDIA Global AI Hackathon, Physical AI track",

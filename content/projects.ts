@@ -130,6 +130,23 @@ export const projects: Project[] = [
     featured: false,
     demo: { url: "/showcase/bantay-ilog-demo.mp4", embed: "/showcase/bantay-ilog-demo.mp4" },
   },
+  {
+    slug: "tulongai",
+    name: "TulongAI",
+    category: "CIVIC AI",
+    summary: "Helps Filipino families find the government programs they may qualify for.",
+    domain: "zys1b.github.io/usahacakthon-system3",
+    url: "https://zys1b.github.io/usahacakthon-system3/",
+    icon: "chat",
+    // The app's own icon (its site favicon), rendered at 512px.
+    logo: "/showcase/tulongai-logo.png",
+    featured: false,
+    award: {
+      placement: "1st Runner-Up",
+      event: "USAII Global AI Hackathon 2026",
+      detail: "Undergraduate Track, team project",
+    },
+  },
 ];
 
 export const featuredProject = projects.find((p) => p.featured)!;
