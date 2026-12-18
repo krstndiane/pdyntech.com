@@ -130,7 +130,11 @@ export const pages = {
       { label: "FACEBOOK", value: site.facebookLabel, href: site.facebook, external: true, icon: "facebook" },
       { label: "LINKEDIN", value: site.founder.name, href: site.founderLinkedIn, external: true, icon: "linkedin" },
     ],
+    directLabel: "REACH US DIRECTLY",
+    formTitle: "Send a message",
+    formNote: "Tell us what you're working on. A few lines are enough.",
     submit: "Send message",
     success: "Message sent. We'll get back to you soon.",
+    sendAnother: "Send another message",
   },
 } as const satisfies Record<string, PageCopy>;
