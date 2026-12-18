@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ViewTransition } from "react";
 import Link from "next/link";
 import type { Project } from "@/content/projects";
 import type { ProjectDetail } from "@/content/project-details";
@@ -67,7 +68,6 @@ function DemoPlayer({ project }: { project: Project }) {
           title={title}
           loading="lazy"
           allow="encrypted-media; picture-in-picture; fullscreen"
-          allowFullScreen
           className="absolute inset-0 size-full"
         />
       )}
@@ -91,10 +91,13 @@ export function ProjectPage({
   const award = project.award;
 
   return (
+    <ViewTransition enter="page-enter" exit="page-exit" default="none">
     <main className="flex-1 overflow-x-clip pt-(--nav-h)">
+      {/* New-page cue: an orange line sweeps under the nav as the page opens. */}
+      <span aria-hidden="true" className="pdyn-route-sweep" />
       {/* Hero */}
       <section aria-labelledby="project-title" className="relative isolate">
-        <HeroBackground />
+        <HeroBackground seam={false} />
         <Container wide className="relative pt-8 pb-14 lg:pt-12 lg:pb-20">
           <Link
             href="/#projects"
@@ -106,14 +109,17 @@ export function ProjectPage({
           <div className="mt-10 grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,42rem)]">
             <div>
               <div className="flex items-center gap-4">
-                <Image
-                  src={project.logo}
-                  alt=""
-                  width={56}
-                  height={56}
-                  sizes="56px"
-                  className={`size-14 shrink-0 rounded-mark object-contain ${project.featured ? "bg-fg p-1.5" : ""}`}
-                />
+                {/* Same name as the lineup card's logo: it morphs across pages. */}
+                <ViewTransition name={`project-logo-${project.slug}`} share="morph" default="none">
+                  <Image
+                    src={project.logo}
+                    alt=""
+                    width={56}
+                    height={56}
+                    sizes="56px"
+                    className={`size-14 shrink-0 rounded-mark object-contain ${project.featured ? "bg-fg p-1.5" : ""}`}
+                  />
+                </ViewTransition>
                 <Eyebrow>{project.category}</Eyebrow>
               </div>
               <h1
@@ -344,5 +350,6 @@ export function ProjectPage({
         </Container>
       </nav>
     </main>
+    </ViewTransition>
   );
 }

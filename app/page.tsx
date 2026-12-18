@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import { About } from "@/components/about";
 import { Contact } from "@/components/contact";
 import { Projects } from "@/components/projects";
@@ -19,10 +20,11 @@ export default function Home() {
   const { eyebrow, headline, sub, primary, secondary } = pages.home;
 
   return (
+    <ViewTransition enter="page-enter" exit="page-exit" default="none">
     <main className="flex-1 overflow-x-clip">
       <IntroScreen />
       <section id="top" className="relative flex min-h-svh scroll-mt-(--nav-h) pt-(--nav-h)">
-        <div data-beat data-bloom className="pointer-events-none absolute isolate inset-0 overflow-clip"><HeroBackground /></div>
+        <div data-beat data-bloom className="pointer-events-none absolute isolate inset-0 overflow-clip"><HeroBackground seam={false} /></div>
         <Container wide className="relative grid grid-rows-[auto_1fr] items-center gap-12 pt-12 pb-24 sm:pt-16 lg:grid-cols-[69%_1fr] lg:grid-rows-1 lg:gap-0 lg:pt-10 lg:pb-32">
           <div data-copy data-beat className="focus-within:opacity-100!">
             <Eyebrow>{eyebrow}</Eyebrow>
@@ -54,5 +56,6 @@ export default function Home() {
       <Contact />
       <PageScroll />
     </main>
+    </ViewTransition>
   );
 }

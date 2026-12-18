@@ -221,7 +221,6 @@ function PanelMedia({ project }: { project: Project }) {
           src={src}
           title={`${project.name} demo video`}
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-          allowFullScreen
           onLoad={() => frameRef.current?.focus()}
           className="absolute inset-0 size-full"
         />

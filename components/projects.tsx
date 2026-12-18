@@ -5,6 +5,7 @@ import { HeroBackground } from "@/components/hero-background";
 import { ProjectStage } from "./project-stage";
 import Image from "next/image";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { Reveal } from "@/components/motion";
 import { pages } from "@/content/site";
 import { projects } from "@/content/projects";
@@ -26,8 +27,10 @@ export function Projects() {
           {projects.map((project, index) => (
             <Reveal key={project.slug} delay={index * 80}>
               <Card featured={project.featured} className="group relative flex h-full gap-4 p-4 font-mono lg:gap-5 lg:p-5">
-                <Image src={project.logo} alt="" width={44} height={44} sizes="44px"
-                  className={`size-11 shrink-0 rounded-mark object-contain ${project.featured ? "bg-fg p-1" : ""}`} />
+                <ViewTransition name={`project-logo-${project.slug}`} share="morph" default="none">
+                  <Image src={project.logo} alt="" width={44} height={44} sizes="44px"
+                    className={`size-11 shrink-0 rounded-mark object-contain ${project.featured ? "bg-fg p-1" : ""}`} />
+                </ViewTransition>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <p className="flex items-center justify-between gap-3 text-xs tracking-[0.14em] text-fg lg:text-sm">
                     {project.category}

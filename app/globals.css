@@ -38,3 +38,89 @@ body {
     animation: none;
   }
 }
+
+/* ---------- Page transitions (React <ViewTransition> + View Transitions API) ----------
+   Connected: the nav stays put and each product's logo morphs between its
+   lineup card and its page. Still clearly a new page: the old page sinks
+   back and fades, the new one rises in, and an orange line sweeps under
+   the nav when a project page opens. All of it is off under reduced motion. */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+::view-transition-old(.page-exit) {
+  animation: 220ms var(--pdyn-ease-out) both pdyn-page-out;
+}
+
+::view-transition-new(.page-enter) {
+  animation: 460ms var(--pdyn-ease-out) 140ms both pdyn-page-in;
+}
+
+::view-transition-group(.morph) {
+  animation-duration: 560ms;
+  animation-timing-function: var(--pdyn-ease-out);
+}
+
+::view-transition-image-pair(.morph) {
+  animation-name: pdyn-via-blur;
+}
+
+@keyframes pdyn-page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.985);
+  }
+}
+
+@keyframes pdyn-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+@keyframes pdyn-via-blur {
+  35% {
+    filter: blur(2px);
+  }
+}
+
+.pdyn-route-sweep {
+  position: fixed;
+  inset-inline: 0;
+  top: calc(var(--nav-h) - 2px);
+  z-index: 60;
+  height: 2px;
+  transform-origin: left;
+  background: var(--pdyn-accent);
+  pointer-events: none;
+  animation: pdyn-sweep 1200ms cubic-bezier(0.65, 0, 0.35, 1) 160ms both;
+}
+
+@keyframes pdyn-sweep {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  60% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  .pdyn-route-sweep {
+    display: none;
+  }
+}
