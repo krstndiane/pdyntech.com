@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import type { Project } from "@/content/projects";
 import { ProjectCardFace } from "./project-card";
 import { ProjectPanel } from "./project-panel";
@@ -534,15 +535,20 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
         </CircleButton>
       </div>
 
-      {openIdx !== null && projects[openIdx] && (
-        <ProjectPanel
-          key={`panel-${projects[openIdx].slug}`}
-          project={projects[openIdx]}
-          getOrigin={getOrigin}
-          reduced={reduced}
-          onClosed={onPanelClosed}
-        />
-      )}
+      {/* Portaled to <body> so the page's stage styles (e.g. its giant h2)
+          and scroll code never reach the panel. Only mounts after a click. */}
+      {openIdx !== null &&
+        projects[openIdx] &&
+        createPortal(
+          <ProjectPanel
+            key={`panel-${projects[openIdx].slug}`}
+            project={projects[openIdx]}
+            getOrigin={getOrigin}
+            reduced={reduced}
+            onClosed={onPanelClosed}
+          />,
+          document.body,
+        )}
     </section>
   );
 }

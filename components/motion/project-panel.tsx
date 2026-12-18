@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useId, useLayoutEffect, useRef } from "react";
 import type { Project } from "@/content/projects";
-import { BrowserChrome } from "./project-card";
+import { BrowserChrome, shotFor } from "./project-card";
 import { ProjectLogo } from "./project-logo";
 import styles from "./project-showcase.module.css";
 
@@ -124,6 +125,18 @@ export function ProjectPanel({ project, getOrigin, reduced, onClosed }: ProjectP
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
+
+          {shotFor(project.slug) && (
+            <div aria-hidden="true" className="relative aspect-[16/7] max-h-[34svh] w-full border-b border-line">
+              <Image
+                src={shotFor(project.slug)!}
+                alt=""
+                fill
+                sizes="(min-width: 800px) 768px, 100vw"
+                className="object-cover object-left-top"
+              />
+            </div>
+          )}
 
           <div className="relative p-6 sm:p-10">
             {project.featured && (
