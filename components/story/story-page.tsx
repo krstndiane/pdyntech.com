@@ -25,11 +25,15 @@ function Quote({ text }: { text: string }) {
 function Chapter({ chapter, index }: { chapter: StoryChapter; index: number }) {
   return (
     <li data-chapter className="group/ch relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 pb-24 last:pb-4 lg:grid-cols-[11rem_3rem_minmax(0,1fr)] lg:gap-x-8">
-      {/* Marker on the rail: grey until reached, then orange. */}
+      {/* Marker on the rail: grey until reached, then orange with a soft glow.
+          Each time the line reaches it, a ring pulses out (CSS restarts the
+          animation whenever data-reached is added again). */}
       <span
         aria-hidden="true"
-        className="relative z-10 col-start-1 mt-1.5 grid size-5 place-items-center justify-self-center rounded-full border-2 border-line-strong bg-bg transition-colors duration-500 group-data-reached/ch:border-accent lg:col-start-2"
+        className="relative z-10 col-start-1 mt-1.5 grid size-5 place-items-center justify-self-center rounded-full border-2 border-line-strong bg-bg transition-[border-color,box-shadow] duration-500 group-data-reached/ch:border-accent group-data-reached/ch:shadow-[0_0_14px_1px_var(--pdyn-accent)] lg:col-start-2"
       >
+        <span className="pdyn-marker-pulse pointer-events-none absolute -inset-0.5 rounded-full bg-accent opacity-0" />
+        <span className="pdyn-marker-pulse pdyn-marker-pulse-late pointer-events-none absolute -inset-0.5 rounded-full border-2 border-accent opacity-0" />
         <span className="size-2 scale-0 rounded-full bg-accent transition-transform duration-500 ease-pdyn group-data-reached/ch:scale-100" />
       </span>
 

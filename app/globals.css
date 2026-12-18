@@ -114,6 +114,34 @@ body {
   }
 }
 
+/* Story timeline: a marker flares each time the line reaches it. The
+   animation restarts whenever its chapter regains [data-reached]. */
+[data-reached] .pdyn-marker-pulse {
+  animation: pdyn-marker-pulse 900ms var(--pdyn-ease-out) both;
+}
+
+[data-reached] .pdyn-marker-pulse-late {
+  animation-duration: 1300ms;
+  animation-delay: 120ms;
+}
+
+@keyframes pdyn-marker-pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reached] .pdyn-marker-pulse {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
