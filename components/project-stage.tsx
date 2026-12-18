@@ -11,7 +11,7 @@ export function ProjectStage() {
       <div className={styles.pin}>
         <h2 id="projects-title" tabIndex={-1} data-beat
           className="relative z-0 text-center font-display leading-none font-extrabold tracking-[-0.045em]">
-          {lead} <span data-accent className="text-accent">{accent}</span>
+          {lead} <span data-accent className="block text-accent">{accent}</span>
         </h2>
         <div data-showcase className={`relative z-10 ${styles.showcase}`}>
           <ProjectShowcase projects={projects} />

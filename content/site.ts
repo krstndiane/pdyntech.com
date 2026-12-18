@@ -82,7 +82,7 @@ export const pages = {
   },
   projects: {
     eyebrow: "PROJECTS",
-    headline: { lead: "Six products, one", accent: "way forward." },
+    headline: { lead: "Different products,", accent: "one way forward." },
     sub: "Built by PDYN Technologies, also known as Padayon Tech.",
   },
   about: {
