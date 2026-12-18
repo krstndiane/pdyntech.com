@@ -10,9 +10,11 @@ import { featuredProject } from "./projects";
 export type Person = {
   name: string;
   role?: string;
-  /** Short descriptors, rendered joined with " · ". */
+  /** Current roles, one per line. */
   descriptors?: string[];
   affiliation?: string;
+  /** Personal profiles. */
+  links?: { label: string; href: string; icon: "facebook" | "linkedin" }[];
 };
 
 export type NavItem = { label: string; href: string; external?: boolean };
@@ -39,16 +41,24 @@ export const site = {
   facebookLabel: "PDYN Technologies on Facebook",
   github: "https://github.com/krstndiane",
   founder: {
-    name: "Dia Aviles",
+    name: "Kristina Diane Aviles",
     role: "Founder & CEO",
-    descriptors: ["Writer", "Public Servant", "IT Student"],
-    affiliation: "PUP Sta. Mesa",
+    descriptors: [
+      "IT Student, Polytechnic University of the Philippines, Sta. Mesa",
+      "Software Engineer Intern, Tutorials Dojo",
+      "Technical Writer, KakaComputer",
+    ],
+    links: [
+      { label: "Facebook", href: "https://www.facebook.com/diadonquixote/", icon: "facebook" },
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/kristina-diane-aviles-15b878391/", icon: "linkedin" },
+    ],
   } satisfies Person,
-  /** Dia's own Facebook profile (the founder), linked from the footer. */
-  founderFacebook: "https://www.facebook.com/diadonquixote",
+  /** The founder's own Facebook profile, linked from the footer. */
+  founderFacebook: "https://www.facebook.com/diadonquixote/",
+  founderLinkedIn: "https://www.linkedin.com/in/kristina-diane-aviles-15b878391/",
   footer: {
     copyright: "© 2026 PDYN Technologies. All rights reserved.",
-    facebookLabel: "Dia Aviles on Facebook",
+    facebookLabel: "Kristina Diane Aviles on Facebook",
   },
   /** Single-page site: every nav item is an anchor on "/". `id` matches the section element id. */
   nav: [
@@ -84,7 +94,13 @@ export const pages = {
     eyebrow: "ABOUT",
     headline: { lead: "Built on one word:", accent: "Padayon." },
     sub: "Padayon means keep going.",
-    studentLed: { label: "STUDENT-LED", body: site.positioning },
+    story: {
+      label: "OUR STORY",
+      body: [
+        "PDYN Technologies (Padayon Tech) turns difficult situations into practical, profitable solutions. \u201cPadayon\u201d means \u201ckeep going,\u201d and that is the company's purpose: to be the steady reminder that keeps people moving forward.",
+        "What began as a small business selling bracelets, phone charms, and food grew into a tech venture when its founder started building software for problems she saw in her community. Today PDYN builds apps, offers software services and professional writing, and sells e-books.",
+      ],
+    },
     /** Second beat of the About section. Layout: docs/reference/dia-notes-2026-12-18/4-vision-mission.png */
     visionMission: {
       eyebrow: "PDYN TECHNOLOGIES",
@@ -110,6 +126,7 @@ export const pages = {
       { label: "EMAIL", value: site.email, href: `mailto:${site.email}`, icon: "mail" },
       { label: "LOCATION", value: site.location, icon: "pin" },
       { label: "FACEBOOK", value: site.facebookLabel, href: site.facebook, external: true, icon: "facebook" },
+      { label: "LINKEDIN", value: site.founder.name, href: site.founderLinkedIn, external: true, icon: "linkedin" },
     ],
     submit: "Send message",
     success: "Message sent. We'll get back to you soon.",

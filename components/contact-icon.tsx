@@ -1,4 +1,4 @@
-type ContactIconName = "mail" | "pin" | "facebook";
+type ContactIconName = "mail" | "pin" | "facebook" | "linkedin";
 
 export function ContactIcon({ name }: { name: ContactIconName }) {
   const shared = {
@@ -19,6 +19,12 @@ export function ContactIcon({ name }: { name: ContactIconName }) {
         <>
           <path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0Z" />
           <circle cx="12" cy="10" r="2.5" />
+        </>
+      ) : null}
+      {name === "linkedin" ? (
+        <>
+          <path d="M4 9h3.5v11H4zM10 9h3.3v1.6c.6-1 1.8-1.9 3.6-1.9 3 0 4.1 1.9 4.1 5V20h-3.5v-5.6c0-1.5-.4-2.6-1.9-2.6s-2.1 1.1-2.1 2.6V20H10z" />
+          <circle cx="5.75" cy="5.25" r="1.75" />
         </>
       ) : null}
       {name === "facebook" ? (

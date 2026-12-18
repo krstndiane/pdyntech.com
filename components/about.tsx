@@ -1,4 +1,5 @@
 import { Card } from "@/components/card";
+import { ContactIcon } from "@/components/contact-icon";
 import { Container } from "@/components/container";
 import { Eyebrow } from "@/components/eyebrow";
 import { HeroBackground } from "@/components/hero-background";
@@ -10,7 +11,7 @@ import { pages, site } from "@/content/site";
 export function About() {
   const copy = pages.about;
   const founder = site.founder;
-  const { studentLed } = copy;
+  const { story } = copy;
 
   return (
     <section id="about" className="relative isolate scroll-mt-(--nav-h)">
@@ -22,24 +23,41 @@ export function About() {
 
         <div className="mt-6 grid gap-10 lg:grid-cols-[46%_1fr] lg:gap-12">
           <Reveal>
-            <Card className="flex items-center gap-3 p-3 sm:gap-8 sm:p-6 xl:gap-10">
-              <LogoMark size={112} />
+            <Card className="flex flex-col items-start gap-4 p-5 sm:flex-row sm:items-center sm:gap-8 sm:p-6 xl:gap-10">
+              <span className="shrink-0 [&_img]:size-16 sm:[&_img]:size-28">
+                <LogoMark size={112} />
+              </span>
               <div className="min-w-0">
                 <h3 className="font-sans text-xl font-semibold sm:text-2xl xl:text-[1.75rem]">{founder.name}</h3>
                 {founder.role ? <p className="mt-2 font-mono text-xs uppercase tracking-[0.15em] text-muted sm:text-sm">{founder.role}</p> : null}
                 {founder.descriptors ? (
-                  <p className="mt-3 font-mono text-xs leading-relaxed text-fg sm:text-sm">{founder.descriptors.join(" · ")}</p>
+                  <ul className="mt-3 space-y-1 font-mono text-xs leading-relaxed text-fg sm:text-sm">
+                    {founder.descriptors.map((d) => <li key={d}>{d}</li>)}
+                  </ul>
                 ) : null}
-                {founder.affiliation ? <p className="mt-1 font-mono text-xs text-muted sm:text-sm">{founder.affiliation}</p> : null}
+                {founder.links ? (
+                  <p className="mt-4 flex flex-wrap gap-2">
+                    {founder.links.map((l) => (
+                      <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer"
+                        aria-label={`${founder.name} on ${l.label} (opens in a new tab)`}
+                        className="inline-flex items-center gap-2 rounded-button border border-line px-3 py-1.5 font-mono text-xs text-fg transition-colors hover:border-line-strong hover:text-accent sm:text-sm [&_svg]:size-4">
+                        <ContactIcon name={l.icon} />
+                        {l.label}
+                      </a>
+                    ))}
+                  </p>
+                ) : null}
               </div>
             </Card>
           </Reveal>
 
           <Reveal delay={80} className="lg:pt-4">
-            <Eyebrow trailing>{studentLed.label}</Eyebrow>
-            <p className="mt-3 max-w-[48ch] font-mono text-sm leading-relaxed md:text-base xl:text-lg">
-              {studentLed.body}
-            </p>
+            <Eyebrow trailing>{story.label}</Eyebrow>
+            {story.body.map((p) => (
+              <p key={p.slice(0, 24)} className="mt-3 max-w-[52ch] text-base leading-relaxed text-fg/85 md:text-lg">
+                {p}
+              </p>
+            ))}
           </Reveal>
         </div>
       </Container>
