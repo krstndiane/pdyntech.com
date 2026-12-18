@@ -44,10 +44,11 @@ export const site = {
     descriptors: ["Writer", "Public Servant", "IT Student"],
     affiliation: "PUP Sta. Mesa",
   } satisfies Person,
+  /** Dia's own Facebook profile (the founder), linked from the footer. */
+  founderFacebook: "https://www.facebook.com/diadonquixote",
   footer: {
-    left: "PDYN TECHNOLOGIES",
-    /** Render "Padayon." in the display face, "Keep going." in sans. */
-    right: { strong: "Padayon.", rest: "Keep going." },
+    copyright: "© 2026 PDYN Technologies. All rights reserved.",
+    facebookLabel: "Dia Aviles on Facebook",
   },
   /** Single-page site: every nav item is an anchor on "/". `id` matches the section element id. */
   nav: [
