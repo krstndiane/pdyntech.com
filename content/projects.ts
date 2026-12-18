@@ -141,10 +141,11 @@ export const projects: Project[] = [
     // The app's own icon (its site favicon), rendered at 512px.
     logo: "/showcase/tulongai-logo.png",
     featured: false,
+    badge: "1st Runner-Up · Undergraduate · 1,500 USD",
     award: {
       placement: "1st Runner-Up",
       event: "USAII Global AI Hackathon 2026",
-      detail: "Undergraduate Track, team project",
+      detail: "Undergraduate Track, team project. 1,500 USD prize.",
     },
   },
 ];
