@@ -17,14 +17,12 @@ const beats: [string, Beat][] = [
 function useScrollBeats() {
   useEffect(() => {
     const header = document.querySelector<HTMLElement>("[data-nav]")!;
-    const progress = header.querySelector<HTMLElement>("[data-progress]")!;
     const html = document.documentElement;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const elements = beats.flatMap(([selector, setup]) =>
       Array.from(document.querySelectorAll<HTMLElement>(selector), el => ({ el, setup })));
     let updates: ((y: number) => void)[] = [];
     let frame = 0;
-    let distance = 1;
     let disposed = false;
     const stopIntro = reduced.matches ? null : entrance();
     const desktop = matchMedia("(min-width: 1024px)");
@@ -34,7 +32,6 @@ function useScrollBeats() {
       if (document.hidden) return;
       const y = scrollY;
       header.toggleAttribute("data-scrolled", y > 8);
-      progress.style.transform = `scaleX(${range(y / distance)})`;
       for (const update of updates) update(y);
     }
 
@@ -45,7 +42,6 @@ function useScrollBeats() {
     function measure() {
       if (disposed || document.hidden) return;
       const vh = innerHeight;
-      distance = Math.max(1, html.scrollHeight - vh);
       updates = reduced.matches ? [] : elements.map(({ el, setup }) => {
         const top = el.getBoundingClientRect().top + scrollY;
         const start = el.id === "top" ? 0 : top - vh;
@@ -93,7 +89,6 @@ function useScrollBeats() {
       // The nav lives in the layout and outlives this page: hand it back
       // clean, or the logo stays hidden (hero dock) on the next page.
       header.removeAttribute("data-scrolled");
-      progress.style.removeProperty("transform");
       header.querySelectorAll<HTMLElement>("[data-beat]").forEach(el => {
         el.style.removeProperty("transform");
         el.style.removeProperty("opacity");

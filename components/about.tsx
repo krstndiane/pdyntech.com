@@ -83,8 +83,7 @@ export function About() {
             </div>
             <p className="mt-6 max-w-[52ch] text-base leading-relaxed text-fg/85 md:text-lg">{name.body}</p>
             <p className="mt-6 max-w-[40ch] font-display text-[clamp(1.25rem,2.2vw,1.75rem)] leading-snug font-bold">
-              {name.echo.lead} <span className="text-accent">{name.echo.accent}</span>{" "}
-              <span className="font-sans font-normal text-fg/70">{name.echo.after}</span>
+              {name.echo.lead} <span className="text-accent">{name.echo.accent}</span>
             </p>
             <p className="mt-6 max-w-[52ch] font-mono text-sm leading-relaxed text-muted">{name.today}</p>
           </Reveal>

@@ -84,7 +84,6 @@ export const pages = {
   projects: {
     eyebrow: "PROJECTS",
     headline: { lead: "Different products,", accent: "one way forward." },
-    sub: "Built by PDYN Technologies, also known as Padayon Tech.",
   },
   about: {
     eyebrow: "ABOUT",
@@ -96,13 +95,12 @@ export const pages = {
       word: "Padayon",
       /** Letters that stay when the vowels fold away: P, D, Y, N. */
       keep: [0, 2, 4, 6],
-      body: "PDYN is Padayon with the vowels taken out. Padayon is Visayan for \u201ckeep going,\u201d and that is the company\u2019s purpose: to be a steady reminder that keeps people moving forward.",
+      body: "Take out the vowels and Padayon becomes PDYN: a steady reminder that keeps people moving forward.",
       echo: {
-        lead: "Say it out loud, and PDYN sounds a lot like",
+        lead: "Say it out loud, and it sounds a lot like",
         accent: "\u201cPa\u2011Diane.\u201d",
-        after: "The name keeps its founder in it, too.",
       },
-      today: "Today PDYN builds apps, offers software services and professional writing, and sells e-books.",
+      today: "Today we build apps, offer software services and professional writing, and sell e-books.",
     },
     /** Second beat of the About section. Layout: docs/reference/dia-notes-2026-12-18/4-vision-mission.png */
     visionMission: {
