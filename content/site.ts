@@ -12,7 +12,7 @@ export type Person = {
   /** Current roles, one per line. */
   descriptors?: string[];
   affiliation?: string;
-  /** Portrait (about 4:5), under public/. */
+  /** Portrait cut out on transparency, under public/. */
   photo?: string;
   /** Personal profiles. */
   links?: { label: string; href: string; icon: "facebook" | "linkedin" }[];
@@ -44,7 +44,7 @@ export const site = {
   founder: {
     name: "Kristina Diane Aviles",
     role: "Founder & CEO",
-    photo: "/team/founder-portrait.jpg",
+    photo: "/team/founder-cutout.png",
     descriptors: [
       "IT Student, Polytechnic University of the Philippines, Sta. Mesa",
       "Software Engineer Intern, Tutorials Dojo",

@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { Card } from "@/components/card";
 import { ContactIcon } from "@/components/contact-icon";
 import { Container } from "@/components/container";
 import { Eyebrow } from "@/components/eyebrow";
@@ -24,41 +23,56 @@ export function About() {
         <p className="mt-3 text-lg text-muted md:text-xl xl:text-[1.65rem]">{copy.sub}</p>
 
         <div className="mt-6 grid gap-10 lg:grid-cols-[46%_1fr] lg:gap-12">
-          {/* Founder: the portrait stands on its own, and her details sit in a
-              card beside it. On desktop both run the full height of the
-              column next to them; on phones the photo sits above the card. */}
+          {/* Founder: no frames. The cut-out portrait stands in an accent glow
+              and dissolves at the bottom; her details are open type beside it.
+              On desktop the block matches the height of the next column. */}
           <Reveal className="h-full lg:pt-4">
-            <div className="grid h-full gap-4 sm:grid-cols-[40%_1fr]">
-              <figure className="relative aspect-[4/5] overflow-hidden rounded-panel shadow-[0_24px_60px_-24px_var(--pdyn-marker-glow)] sm:aspect-auto sm:min-h-[26rem]">
+            <div className="grid h-full sm:grid-cols-[52%_1fr] sm:items-center sm:gap-4">
+              <figure className="relative isolate h-[26rem] sm:h-full sm:min-h-[28rem]">
+                <span aria-hidden="true" className="bg-glow absolute top-1/2 left-1/2 -z-10 size-[135%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-75" />
                 {founder.photo ? (
                   <Image src={founder.photo} alt={founder.name} fill
-                    sizes="(min-width: 1024px) 18vw, (min-width: 640px) 40vw, 100vw" className="object-cover object-[50%_28%]" />
+                    sizes="(min-width: 640px) 340px, 300px"
+                    className="object-contain object-bottom mask-b-from-45% mask-b-to-94%" />
                 ) : (
-                  <span className="absolute inset-0 grid place-items-center bg-surface"><LogoMark size={120} /></span>
+                  <span className="absolute inset-0 grid place-items-center"><LogoMark size={120} /></span>
                 )}
               </figure>
 
-              <Card className="flex h-full flex-col justify-center p-5 sm:p-6">
-                <h3 className="font-sans text-xl font-semibold sm:text-2xl">{founder.name}</h3>
-                {founder.role ? <p className="mt-1.5 font-mono text-xs uppercase tracking-[0.15em] text-accent sm:text-sm">{founder.role}</p> : null}
+              <div className="relative -mt-14 sm:mt-0">
+                {founder.role ? (
+                  <p className="flex items-center gap-3 font-mono text-xs tracking-[0.15em] text-accent uppercase">
+                    <span aria-hidden="true" className="h-0.5 w-6 bg-accent" />{founder.role}
+                  </p>
+                ) : null}
+                <h3 className="mt-4 font-display text-[clamp(1.75rem,2.5vw,2.25rem)] leading-[1.05] font-extrabold tracking-[-0.02em]">{founder.name}</h3>
                 {founder.descriptors ? (
-                  <ul className="mt-4 space-y-2.5 border-t border-line pt-4 font-mono text-xs leading-relaxed text-fg/85 sm:text-sm">
-                    {founder.descriptors.map((d) => <li key={d}>{d}</li>)}
+                  <ul className="mt-6 space-y-3.5">
+                    {founder.descriptors.map((d) => {
+                      // "Role, place": the role leads, the place sits under it.
+                      const cut = d.indexOf(", ");
+                      return (
+                        <li key={d}>
+                          <span className="block text-base font-medium text-fg">{cut < 0 ? d : d.slice(0, cut)}</span>
+                          {cut < 0 ? null : <span className="block text-sm leading-snug text-muted">{d.slice(cut + 2)}</span>}
+                        </li>
+                      );
+                    })}
                   </ul>
                 ) : null}
                 {founder.links ? (
-                  <p className="mt-5 flex flex-wrap gap-2">
+                  <p className="mt-6 flex flex-wrap gap-x-5 gap-y-2">
                     {founder.links.map((l) => (
                       <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer"
                         aria-label={`${founder.name} on ${l.label} (opens in a new tab)`}
-                        className="inline-flex items-center gap-2 rounded-button border border-line px-3 py-1.5 font-mono text-xs text-fg transition-colors hover:border-line-strong hover:text-accent sm:text-sm [&_svg]:size-4">
+                        className="inline-flex min-h-8 items-center gap-2 text-sm text-fg underline-offset-4 transition-colors hover:text-accent hover:underline [&_svg]:size-4">
                         <ContactIcon name={l.icon} />
                         {l.label}
                       </a>
                     ))}
                   </p>
                 ) : null}
-              </Card>
+              </div>
             </div>
           </Reveal>
 

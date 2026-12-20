@@ -35,7 +35,7 @@ export function Contact() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-mono text-[11px] tracking-[0.16em] text-muted">{detail.label}</span>
-                        <span className="mt-0.5 block text-[0.95rem] text-fg [overflow-wrap:anywhere] sm:text-base md:truncate lg:text-lg">{detail.value}</span>
+                        <span className="mt-0.5 block text-[clamp(0.8rem,3.7vw,0.95rem)] text-fg [overflow-wrap:anywhere] sm:text-base md:truncate lg:text-lg">{detail.value}</span>
                       </span>
                     </>
                   );

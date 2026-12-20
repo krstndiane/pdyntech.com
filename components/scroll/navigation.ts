@@ -3,6 +3,8 @@ import { site } from "@/content/site";
 export function watchSections() {
   const sections = ["top", ...site.nav.map(item => item.id)].map(id => document.getElementById(id)!);
   const links = document.querySelectorAll<HTMLAnchorElement>("header nav a[data-section]");
+  // Sections without their own nav item light up the one they belong to.
+  const aliases = document.querySelectorAll<HTMLElement>("main [data-nav-section]");
   let observer: IntersectionObserver;
 
   function observe() {
@@ -11,16 +13,18 @@ export function watchSections() {
     observer = new IntersectionObserver(entries => {
       const active = entries.find(entry => entry.isIntersecting);
       if (!active) return;
-      const hash = "#" + active.target.id;
+      const alias = (active.target as HTMLElement).dataset.navSection;
+      const hash = "#" + (alias ?? active.target.id);
       for (const link of links) {
         if (link.hash === hash) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
       }
-      if (location.hash !== hash && (hash !== "#top" || location.hash)) {
+      if (!alias && location.hash !== hash && (hash !== "#top" || location.hash)) {
         history.replaceState(history.state, "", hash);
       }
     }, { rootMargin: `-${line}px 0px -${innerHeight - line - 1}px 0px` });
     sections.forEach(section => observer.observe(section));
+    aliases.forEach(section => observer.observe(section));
   }
 
   function navigate(event: MouseEvent) {

@@ -53,7 +53,7 @@ export default function Home() {
       <Projects />
       <About />
       <StoryTeaser />
-      <section aria-label="Vision and mission" className="relative isolate">
+      <section aria-label="Vision and mission" data-nav-section="about" className="relative isolate">
         <VisionMission />
       </section>
       <Contact />
