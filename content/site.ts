@@ -44,7 +44,7 @@ export const site = {
   founder: {
     name: "Kristina Diane Aviles",
     role: "Founder & CEO",
-    photo: "/team/founder-cutout.png",
+    photo: "/team/founder.png",
     descriptors: [
       "IT Student, Polytechnic University of the Philippines, Sta. Mesa",
       "Software Engineer Intern, Tutorials Dojo",
