@@ -14,11 +14,10 @@ import styles from "./intro-screen.module.css";
 
 // Full-screen PDYN intro, shown once per session before the landing page.
 //
-// The scene: the site's own ground (silver glint top-left, orange bloom
-// upper-right). The bold white PDYN arrow enters from the left, dips, then
-// sweeps up and out through the top-right corner, its tail chasing it off
-// screen. The upper-right bloom swells as it exits, and the overlay fades
-// into the landing page, whose hero bloom sits in the same corner.
+// The scene: the real PDYN arrow, as large as the screen. It falls into the
+// dip as a dark ember, then launches up, heating from orange to white. The
+// camera pulls back, the white logo tile closes around it, and it lands on the
+// hero's logo, pixel for pixel.
 //
 // How it avoids flashes:
 // - The overlay is server-rendered as a closed `popover="manual"` element.
@@ -33,15 +32,34 @@ import styles from "./intro-screen.module.css";
 //
 // Reduced motion: the intro is skipped entirely.
 //
-// DOM hook (AGENTS.md): sets `data-pdyn-intro="done"` on <html> when the intro
-// ends or is skipped, and before first paint for returning visitors and
-// reduced motion.
+// DOM hooks (AGENTS.md):
+// - Lands on `[data-pdyn-hero-mark]` when it is on screen; otherwise the
+//   overlay fades (pure CSS, which is also the path if hydration is late).
+// - Sets `data-pdyn-intro="done"` on <html> just as the ground starts to
+//   clear, so the hero's entrance begins behind the overlay and plays once.
+//   Also on skip, and before first paint for returning visitors and reduced
+//   motion.
 
 const SEEN_KEY = "pdyn-intro-seen";
 const REDUCED = "(prefers-reduced-motion: reduce)";
 /** Upper bound for the whole timeline, in case animationend never arrives. */
-const FAILSAFE_MS = 3800;
+const FAILSAFE_MS = 4500;
 const DONE_ATTR = "data-pdyn-intro";
+/** Beat between the arrow arriving and the camera pulling back. */
+const HOLD_MS = 200;
+const FLIGHT_MS = 900;
+const FLIGHT_EASE = "cubic-bezier(0.72, 0, 0.16, 1)";
+/** Within the flight: the tile closes around the arrow, then the ground clears.
+ *  Late enough that the arrow is nearly home, so two logos never show. */
+const TILE_AT_MS = 480;
+const CLEAR_AT_MS = 580;
+
+/** The hero mark's rect, if it is rendered and on screen. */
+function heroMarkRect(): DOMRect | null {
+  const r = document.querySelector<HTMLElement>("[data-pdyn-hero-mark]")?.getBoundingClientRect();
+  if (!r || r.width < 1 || r.bottom <= 0 || r.top >= window.innerHeight) return null;
+  return r;
+}
 
 function markIntroDone() {
   document.documentElement.setAttribute(DONE_ATTR, "done");
@@ -75,41 +93,19 @@ function focusPageHeading() {
   target.focus({ preventScroll: true });
 }
 
-/** One arrow. All glow layers are drawn first and the white bodies on top,
- *  so the glow never tints the stroke. Every path shares the dash animation;
- *  every head shares the head animation, so they stay locked together. */
-function Arrow({ d, head, variant }: { d: string; head: string; variant: "wide" | "tall" }) {
-  const v = variant === "wide" ? styles.wide : styles.tall;
-  return (
-    <svg
-      className={`${styles.scene} ${v}`}
-      viewBox={variant === "wide" ? "0 0 1600 1000" : "0 0 1000 1600"}
-      preserveAspectRatio="xMidYMid slice"
-      fill="none"
-    >
-      {/* Soft glow: two wide, round-edged strokes in a light accent tint. */}
-      <g className={styles.glowLayer} strokeLinejoin="round" strokeLinecap="round">
-        <path className={`${styles.line} ${styles.haloOuter}`} d={d} pathLength={1000} />
-        <path className={`${styles.line} ${styles.haloInner}`} d={d} pathLength={1000} />
-        <g className={styles.head}>
-          <path className={styles.haloOuter} d={head} />
-          <path className={styles.haloInner} d={head} />
-        </g>
-      </g>
-      {/* The heavy white stroke and the open, mitred PDYN arrowhead. */}
-      <g strokeLinejoin="miter" strokeMiterlimit={4} strokeLinecap="butt">
-        <path className={`${styles.line} ${styles.body}`} d={d} pathLength={1000} />
-        <g className={styles.head}>
-          <path className={styles.body} d={head} />
-        </g>
-      </g>
-    </svg>
-  );
-}
+// pdyn-mark.svg geometry (600 units, 48-unit mitred stroke), so the arrow
+// matches the logo it lands on.
+const SHAFT = "M138.5 226 L261.5 376 L437.5 199.5";
+const HEAD = "M305 199.5 H437.5 V330";
 
 export function IntroScreen() {
   const id = useId();
   const ref = useRef<HTMLDivElement>(null);
+  const markRef = useRef<HTMLDivElement>(null);
+  const tileRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<SVGGElement>(null);
+  const landing = useRef<"off" | "armed" | "flying">("off");
+  const heat = useId();
   // Server snapshot is "play" so the overlay markup is always in the HTML; the
   // boot script decides whether it actually opens.
   const mode = useSyncExternalStore(noopSubscribe, readMode, () => "play" as Mode);
@@ -131,8 +127,54 @@ export function IntroScreen() {
 
   const skip = useCallback((moveFocus: boolean) => {
     focusAfter.current = moveFocus;
+    // Already landing: hurry it along instead of cutting it off.
+    if (landing.current === "flying") {
+      for (const a of ref.current?.getAnimations({ subtree: true }) ?? []) a.updatePlaybackRate(3);
+      return;
+    }
+    landing.current = "off";
+    markIntroDone();
     setPhase((p) => (p === "play" ? "leaving" : p));
   }, []);
+
+  /** Pull back: fly the arrow onto the hero mark while the ground clears. */
+  const land = useCallback(() => {
+    const root = ref.current;
+    const mark = markRef.current;
+    if (landing.current !== "armed" || !root || !mark) return;
+    const hero = heroMarkRect();
+    if (!hero) {
+      skip(false); // Mark scrolled away: plain fade.
+      return;
+    }
+    landing.current = "flying";
+    const m = mark.getBoundingClientRect();
+    const dx = hero.left + hero.width / 2 - (m.left + m.width / 2);
+    const dy = hero.top + hero.height / 2 - (m.top + m.height / 2);
+    const end = `translate3d(${dx}px, ${dy}px, 0) scale(${hero.width / m.width})`;
+    mark.animate([{ transform: "none" }, { transform: end }], { duration: FLIGHT_MS, easing: FLIGHT_EASE, fill: "forwards" });
+    tileRef.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: TILE_AT_MS, easing: "ease-out", fill: "forwards" });
+    const clear: KeyframeAnimationOptions = { duration: 440, delay: CLEAR_AT_MS, easing: "ease-out", fill: "forwards" };
+    root.querySelectorAll("[data-intro-fade]").forEach((el) => {
+      el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], clear);
+    });
+    window.setTimeout(markIntroDone, CLEAR_AT_MS - 60);
+    // Sitting exactly on the hero's own logo now, so this swap is invisible.
+    mark
+      .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, delay: CLEAR_AT_MS + 440, fill: "forwards" })
+      .finished.then(finish, () => {});
+  }, [finish, skip]);
+
+  // Arm the landing, which replaces the CSS fade (data-land). Too late if that
+  // fade is already running (slow hydration): then just let it finish.
+  useEffect(() => {
+    const root = ref.current;
+    if (!active || !root || landing.current !== "off" || !heroMarkRect()) return;
+    if (getComputedStyle(root).opacity !== "1") return;
+    landing.current = "armed";
+    root.dataset.land = "true";
+    if (headRef.current?.getAnimations().every((a) => a.playState === "finished")) land();
+  }, [active, land]);
 
   // Client-side navigation: the boot script didn't run, so open before paint.
   useLayoutEffect(() => {
@@ -200,20 +242,55 @@ export function IntroScreen() {
         onClick={() => skip(true)}
         onAnimationEnd={(e) => {
           if (e.target === e.currentTarget) finish();
+          else if (e.target === headRef.current) window.setTimeout(land, HOLD_MS);
         }}
         // The boot script may set inline styles / open state before hydration.
         suppressHydrationWarning
       >
         <div className={styles.stage} aria-hidden="true">
-          <div className={`${styles.glow} ${styles.glint}`} />
-          <div className={`${styles.glow} ${styles.bloom}`} />
-          <div className={`${styles.glow} ${styles.ember}`} />
+          <div className={styles.ground} data-intro-fade>
+            <div className={`${styles.glow} ${styles.glint}`} />
+            <div className={`${styles.glow} ${styles.bloom}`} />
+            <div className={styles.grain} />
+          </div>
 
-          {/* Landscape and portrait paths, so the dip stays on screen on phones. */}
-          <Arrow variant="wide" d="M -220 560 L 560 790 L 1900 -260" head="M -46 -46 L 0 0 L -46 46" />
-          <Arrow variant="tall" d="M -160 960 L 360 1130 L 1250 -180" head="M -40 -40 L 0 0 L -40 40" />
+          <div ref={markRef} className={styles.mark}>
+            <div className={styles.camera}>
+              {/* Light the arrow throws; blurred once, only its opacity moves. */}
+              <svg className={styles.aura} viewBox="0 0 600 600" fill="none" data-intro-fade>
+                <path d={`${SHAFT} ${HEAD}`} stroke={`url(#${heat})`} />
+              </svg>
+              <svg className={styles.arrow} viewBox="0 0 600 600" fill="none">
+                <defs>
+                  {/* x runs along the arrow, so this heats it from tail to tip. */}
+                  <linearGradient id={heat} gradientUnits="userSpaceOnUse" x1="120" y1="0" x2="440" y2="0">
+                    <stop offset="0" className={styles.heat0} />
+                    <stop offset="0.24" className={styles.heat1} />
+                    <stop offset="0.45" className={styles.heat2} />
+                    <stop offset="0.68" className={styles.heat3} />
+                    <stop offset="0.9" className={styles.heat4} />
+                  </linearGradient>
+                </defs>
+                <g stroke={`url(#${heat})`}>
+                  <path className={styles.shaft} d={SHAFT} />
+                  <g ref={headRef} className={styles.head}>
+                    <path d={HEAD} />
+                    {/* Launches orange, like the line it leaves, and heats up. */}
+                    <path className={styles.cold} d={HEAD} />
+                  </g>
+                </g>
+              </svg>
+              {/* The finished logo (white tile, ink arrow), for the landing. */}
+              <div ref={tileRef} className={styles.tile}>
+                <svg viewBox="0 0 600 600" fill="none">
+                  <path d={SHAFT} />
+                  <path d={HEAD} />
+                </svg>
+              </div>
+            </div>
+          </div>
 
-          <p className={styles.label}>
+          <p className={styles.label} data-intro-fade>
             <span className={styles.rule} />
             Padayon · Keep going
           </p>
@@ -221,13 +298,14 @@ export function IntroScreen() {
 
         <button
           type="button"
-          className={`${styles.skip} rounded-button border border-line-strong px-3 py-2 font-mono text-xs tracking-eyebrow text-muted uppercase transition-colors hover:border-fg hover:text-fg`}
+          data-intro-fade
+          className={`${styles.skip} px-3 py-2 font-mono text-xs tracking-eyebrow text-muted uppercase transition-colors hover:text-fg`}
           onClick={(e) => {
             e.stopPropagation();
             skip(true);
           }}
         >
-          Skip intro
+          Skip
         </button>
       </div>
       <InlineScript html={bootScript(id)} />

@@ -1,19 +1,15 @@
 /*
- * Intro overlay: the PDYN arrow crosses the screen and exits top-right.
- * Pure CSS timeline so it starts at first paint, before React hydrates.
- * Only transform / opacity animate, plus the dash pattern of the arrow
- * paths. Glows are pre-blurred gradients moved by transform.
+ * Intro overlay: the PDYN arrow, screen-sized, becomes the hero's logo.
+ * This file draws it (pure CSS, so it starts at first paint); landing it on
+ * the logo needs the page's layout, so intro-screen.tsx runs that with WAAPI.
+ * Only transform / opacity animate, plus the shaft's dash offset.
  *
  * Timeline (ms)
- *    0 –  700  ground glows fade in (silver glint top-left, bloom upper-right)
- *  300 – 1000  arrow enters from the left and eases into the dip
- * 1000 – 1060  the head turns at the dip
- * 1060 – 1950  it accelerates up and out through the top-right corner
- * 1950 – 2550  its tail chases it off screen; the upper-right bloom swells
- * 2300 – 2860  overlay fades into the landing page (same upper-right bloom)
- *
- * Keyframe stops: 300ms = 11.54%, 1000 = 38.46%, 1060 = 40.77%,
- * 1950 = 75%, 2550 = 98.08% of the 2600ms arrow animation.
+ *   50 –  600  ember falls into the dip, gathering speed
+ *  600 – 1500  the head launches from the corner, riding the sweep's tip
+ *  900 – 1700  the light it throws, and the upper-right bloom, come up
+ * 1700 – 2720  camera pulls back; the tile closes; it lands on the logo (JS)
+ * 2000 – 2500  fallback without a landing: the overlay fades
  */
 
 .root {
@@ -28,11 +24,16 @@
   padding: 0;
   border: 0;
   overflow: hidden;
-  background: var(--pdyn-void);
+  background: transparent; /* .ground carries the black, so it can clear alone */
   color: var(--pdyn-fg);
   z-index: 2147483000; /* only matters where popover/top layer is unsupported */
   cursor: pointer;
-  animation: overlay-out 560ms var(--pdyn-ease-out) 2300ms forwards;
+  animation: overlay-out 500ms ease-in-out 2000ms forwards;
+}
+
+/* Landing on the hero logo: JS runs the exit instead. */
+.root[data-land="true"] {
+  animation: none;
 }
 
 .root[data-state="leaving"] {
@@ -50,333 +51,250 @@
   }
 }
 
-.stage {
+.stage,
+.ground {
   position: absolute;
   inset: 0;
 }
 
-/* ---------- Ground: the site's own light ---------- */
+/* ---------- Ground: the hero's own light, nearly out ---------- */
+
+.ground {
+  background: var(--pdyn-void);
+}
 
 .glow {
   position: absolute;
   border-radius: 50%;
   opacity: 0;
-  pointer-events: none;
 }
 
-/* Cool silver glint, top-left (as in .bg-hero). */
 .glint {
   width: 70vmax;
   height: 70vmax;
-  left: -30vmax;
-  top: -34vmax;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--pdyn-silver) 34%, transparent),
-    transparent
-  );
-  animation:
-    glow-in 900ms ease-out forwards,
-    drift 6s ease-in-out infinite alternate;
-  --glow-o: 0.9;
+  left: -36vmax;
+  top: -40vmax;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--pdyn-silver) 24%, transparent), transparent);
+  animation: glow-in 1200ms ease-out forwards;
+  --glow-o: 0.8;
 }
 
-/* Orange bloom, upper-right: where the arrow exits and where the hero's
-   bloom sits, so the light carries straight into the landing page. */
+/* Upper right, where the arrow points and the hero's bloom sits. */
 .bloom {
-  width: 100vmax;
-  height: 100vmax;
-  right: -42vmax;
-  top: -46vmax;
+  width: 110vmax;
+  height: 110vmax;
+  right: -50vmax;
+  top: -54vmax;
   background: var(--pdyn-glow);
-  --glow-o: 0.75;
-  animation:
-    glow-in 900ms ease-out 100ms forwards,
-    swell 900ms var(--pdyn-ease-out) 1700ms forwards;
+  transform: scale(0.8);
+  animation: bloom 900ms var(--pdyn-ease-out) 900ms forwards;
 }
 
-/* Faint ember, lower-left, so the dip has some warmth under it. */
-.ember {
-  width: 60vmax;
-  height: 60vmax;
-  left: -26vmax;
-  bottom: -34vmax;
-  background: var(--pdyn-glow);
-  --glow-o: 0.32;
-  --dx: 2vmax;
-  --dy: -1.5vmax;
-  animation:
-    glow-in 900ms ease-out 200ms forwards,
-    drift 7s ease-in-out -2s infinite alternate;
+/* Fine film grain: hides the banding large dark gradients show on screens. */
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* ---------- The arrow ---------- */
 
-.scene {
+/* The logo's 600-unit box, scaled until the arrow fills the screen. */
+.mark {
+  --size: min(130vw, 205vh);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+}
+
+@media (orientation: portrait) {
+  .mark {
+    --size: 152vw;
+  }
+}
+
+.camera {
+  position: absolute;
+  inset: 0;
+  transform-origin: 44% 62%; /* the dip */
+  animation: camera 1700ms cubic-bezier(0.3, 0, 0.1, 1) both;
+}
+
+.camera svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
+  stroke-width: 48;
+  stroke-linejoin: miter;
+  stroke-miterlimit: 4;
 }
 
-/* Landscape path by default; portrait screens get their own so the dip
-   stays on screen. */
-.tall {
-  display: none;
+.aura {
+  filter: blur(calc(var(--size) * 0.022));
+  opacity: 0;
+  animation: aura 800ms ease-out 900ms forwards;
 }
 
-@media (orientation: portrait) {
-  .wide {
-    display: none;
-  }
-  .tall {
-    display: block;
-  }
+.tile {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--pdyn-radius-mark);
+  background: var(--pdyn-fg);
+  stroke: var(--pdyn-bg);
+  opacity: 0;
 }
 
-/* Glow: a light tint of the accent, soft round edges, low opacity. */
-.haloOuter,
-.haloInner {
-  stroke: color-mix(in srgb, var(--pdyn-accent) 70%, var(--pdyn-fg));
+/* Cold at the tail, white-hot at the tip. */
+.heat0 {
+  stop-color: color-mix(in srgb, var(--pdyn-accent) 16%, var(--pdyn-void));
+}
+.heat1 {
+  stop-color: color-mix(in srgb, var(--pdyn-accent) 58%, var(--pdyn-void));
+}
+.heat2 {
+  stop-color: var(--pdyn-accent);
+}
+.heat3 {
+  stop-color: color-mix(in srgb, var(--pdyn-accent) 42%, var(--pdyn-fg));
+}
+.heat4 {
+  stop-color: var(--pdyn-fg);
 }
 
-.haloOuter {
-  stroke-opacity: 0.07;
+.shaft {
+  stroke-dasharray: 443.3 443.3;
+  stroke-dashoffset: 443.3;
+  animation: shaft 1450ms linear 50ms forwards;
 }
 
-.haloInner {
-  stroke-opacity: 0.16;
-}
-
-.body {
-  stroke: var(--pdyn-fg);
-}
-
-.wide .body {
-  stroke-width: 28px;
-}
-
-.wide .haloInner {
-  stroke-width: 54px;
-}
-
-.wide .haloOuter {
-  stroke-width: 96px;
-}
-
-.tall .body {
-  stroke-width: 24px;
-}
-
-.tall .haloInner {
-  stroke-width: 46px;
-}
-
-.tall .haloOuter {
-  stroke-width: 82px;
-}
-
-.line {
-  stroke-dasharray: 0 0 0 3000;
-}
-
-.wide .line {
-  animation: line-wide 2600ms linear both;
-}
-
-.tall .line {
-  animation: line-tall 2600ms linear both;
-}
-
-/* The head rides the tip with the same stops and easing as the line. */
+/* Same delay, duration and easing as the sweep half of `shaft`. */
 .head {
   transform-box: view-box;
-  transform-origin: 0 0;
+  transform-origin: 437.5px 199.5px;
+  animation: head 899ms cubic-bezier(0.3, 0.55, 0.1, 1) 601ms both;
 }
 
-.wide .head {
-  animation: head-wide 2600ms linear both;
+/* Switched on while it is still small enough to hide inside the line. */
+.head path {
+  opacity: 0;
+  animation: fade-in 1ms linear 620ms forwards;
 }
 
-.tall .head {
-  animation: head-tall 2600ms linear both;
-}
-
-/* Shared easing per leg: settle into the dip, turn, then release and
-   accelerate out; the tail eases away after it. */
-@keyframes line-wide {
-  0%,
-  11.54% {
-    stroke-dasharray: 0 0 0 3000;
-    animation-timing-function: cubic-bezier(0.25, 0.6, 0.4, 1);
-  }
-  38.46% {
-    stroke-dasharray: 0 0 323.3 3000;
-    animation-timing-function: linear;
-  }
-  40.77% {
-    stroke-dasharray: 0 0 357.1 3000;
-    animation-timing-function: cubic-bezier(0.6, 0.02, 0.82, 0.45);
-  }
-  75% {
-    stroke-dasharray: 0 0 1000 3000;
-    animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
-  }
-  98.08%,
-  100% {
-    stroke-dasharray: 0 1000 0 3000;
-  }
-}
-
-@keyframes head-wide {
-  0%,
-  11.54% {
-    transform: translate(-220px, 560px) rotate(16.43deg);
-    animation-timing-function: cubic-bezier(0.25, 0.6, 0.4, 1);
-  }
-  38.46% {
-    transform: translate(560px, 790px) rotate(16.43deg);
-    animation-timing-function: linear;
-  }
-  40.77% {
-    transform: translate(627px, 737.5px) rotate(-38.08deg);
-    animation-timing-function: cubic-bezier(0.6, 0.02, 0.82, 0.45);
-  }
-  75%,
-  100% {
-    transform: translate(1900px, -260px) rotate(-38.08deg);
-  }
-}
-
-@keyframes line-tall {
-  0%,
-  11.54% {
-    stroke-dasharray: 0 0 0 3000;
-    animation-timing-function: cubic-bezier(0.25, 0.6, 0.4, 1);
-  }
-  38.46% {
-    stroke-dasharray: 0 0 256.7 3000;
-    animation-timing-function: linear;
-  }
-  40.77% {
-    stroke-dasharray: 0 0 293.9 3000;
-    animation-timing-function: cubic-bezier(0.6, 0.02, 0.82, 0.45);
-  }
-  75% {
-    stroke-dasharray: 0 0 1000 3000;
-    animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
-  }
-  98.08%,
-  100% {
-    stroke-dasharray: 0 1000 0 3000;
-  }
-}
-
-@keyframes head-tall {
-  0%,
-  11.54% {
-    transform: translate(-160px, 960px) rotate(18.1deg);
-    animation-timing-function: cubic-bezier(0.25, 0.6, 0.4, 1);
-  }
-  38.46% {
-    transform: translate(360px, 1130px) rotate(18.1deg);
-    animation-timing-function: linear;
-  }
-  40.77% {
-    transform: translate(404.5px, 1064.5px) rotate(-55.81deg);
-    animation-timing-function: cubic-bezier(0.6, 0.02, 0.82, 0.45);
-  }
-  75%,
-  100% {
-    transform: translate(1250px, -180px) rotate(-55.81deg);
-  }
+.head .cold {
+  stroke: var(--pdyn-accent);
+  animation: heat-up 480ms ease-in-out 620ms forwards;
 }
 
 /* ---------- Label and skip ---------- */
 
-/* Top-left on phones (the skip button owns the bottom), bottom-left on
-   larger screens. */
 .label {
   position: absolute;
   left: max(1.5rem, env(safe-area-inset-left));
-  top: max(1.75rem, env(safe-area-inset-top));
+  bottom: max(1.75rem, env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
   gap: 1rem;
   margin: 0;
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.75rem;
-  letter-spacing: 0.3em;
+  font-size: 0.6875rem;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--pdyn-fg);
+  color: var(--pdyn-muted);
   opacity: 0;
-  animation: label 2100ms ease-out 300ms forwards;
+  animation: fade-in 500ms ease-out 900ms forwards;
 }
 
 .rule {
-  display: block;
-  width: 2.5rem;
+  width: 2rem;
   height: 2px;
   background: var(--pdyn-accent);
 }
 
-@media (min-width: 640px) {
-  .label {
-    top: auto;
-    left: max(2.5rem, env(safe-area-inset-left));
-    bottom: max(2.25rem, env(safe-area-inset-bottom));
-  }
-}
-
 .skip {
   position: absolute;
-  right: max(1.25rem, env(safe-area-inset-right));
-  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  right: max(0.75rem, env(safe-area-inset-right));
+  bottom: max(1.125rem, env(safe-area-inset-bottom));
   opacity: 0;
-  animation: fade-in 300ms linear 400ms forwards;
+  animation: fade-in 400ms ease-out 400ms forwards;
+}
+
+@media (min-width: 640px) {
+  .label {
+    left: 2.5rem;
+    bottom: 2.25rem;
+  }
+  .skip {
+    right: 1.75rem;
+    bottom: 1.625rem;
+  }
 }
 
 /* ---------- Keyframes ---------- */
 
-@keyframes glow-in {
-  to {
-    opacity: var(--glow-o, 0.85);
-  }
-}
-
-@keyframes drift {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(var(--dx, 2.5vmax), var(--dy, 1.5vmax), 0) scale(1.05);
-  }
-}
-
-@keyframes swell {
-  from {
-    transform: scale(1);
-    opacity: var(--glow-o);
-  }
-  to {
-    transform: scale(1.22);
-    opacity: 1;
-  }
-}
-
-@keyframes label {
+@keyframes shaft {
   0% {
-    opacity: 0;
-    transform: translate3d(0, 6px, 0);
+    stroke-dashoffset: 443.3;
+    animation-timing-function: cubic-bezier(0.45, 0.05, 0.85, 0.6);
   }
-  20%,
-  78% {
-    opacity: 1;
-    transform: none;
+  /* 38% = the dip's bottom corner */
+  38% {
+    stroke-dashoffset: 249.3;
+    animation-timing-function: cubic-bezier(0.3, 0.55, 0.1, 1);
   }
   100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes head {
+  from {
+    transform: translate(-176px, 176.5px) scale(0.2);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes heat-up {
+  from {
+    opacity: 1;
+  }
+  to {
     opacity: 0;
+  }
+}
+
+@keyframes camera {
+  from {
+    transform: scale(1.22);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes aura {
+  to {
+    opacity: 0.6;
+  }
+}
+
+@keyframes bloom {
+  to {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+}
+
+@keyframes glow-in {
+  to {
+    opacity: var(--glow-o);
   }
 }
 
