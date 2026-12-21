@@ -2,7 +2,7 @@
 
 import { submitNative } from "@/app/contact-action";
 import { useActionState, useState, type FormEvent } from "react";
-import { pages } from "@/content/site";
+import { pages, site } from "@/content/site";
 import {
   CONTACT_ENDPOINT,
   CONTACT_LIMITS,
@@ -13,7 +13,20 @@ import {
 
 type FormState =
   | { status: "idle" | "submitting" | "success" }
-  | { status: "error"; error: string; fieldErrors?: Partial<Record<ContactField, string>> };
+  | {
+      status: "error";
+      error: string;
+      fieldErrors?: Partial<Record<ContactField, string>>;
+      /** Delivery failed: a mailto link carrying what they wrote. */
+      mailto?: string;
+    };
+
+/** So a message is never lost when the server can't send it. */
+function mailtoFor({ name, email, message }: ContactRequest) {
+  const subject = encodeURIComponent(`New message from ${name}`);
+  const body = encodeURIComponent(`${message}\n\n${name}\n${email}`);
+  return `mailto:${site.email}?subject=${subject}&body=${body}`;
+}
 
 const fallbackError = "We couldn't send your message. Please try again.";
 const fields = [
@@ -55,6 +68,7 @@ export function ContactForm() {
           status: "error",
           error: !result.ok && result.error ? result.error : fallbackError,
           fieldErrors: result.ok ? undefined : result.fieldErrors,
+          mailto: response.status >= 429 ? mailtoFor(payload) : undefined,
         });
         return;
       }
@@ -62,7 +76,7 @@ export function ContactForm() {
       form.reset();
       setState({ status: "success" });
     } catch {
-      setState({ status: "error", error: fallbackError });
+      setState({ status: "error", error: fallbackError, mailto: mailtoFor(payload) });
     }
   }
 
@@ -160,7 +174,14 @@ export function ContactForm() {
 
       <div aria-live="polite" aria-atomic="true">
         {pending && <span className="sr-only">Sending…</span>}
-        {state.status === "error" && <p className="mt-4 text-sm text-accent">{state.error}</p>}
+        {state.status === "error" && (
+          <p className="mt-4 text-sm text-accent">
+            {state.error}{" "}
+            {state.mailto && (
+              <a href={state.mailto} className="text-fg underline underline-offset-4 hover:text-accent">Send it by email instead</a>
+            )}
+          </p>
+        )}
       </div>
       <button
         type="submit"

@@ -15,15 +15,19 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => htmlEntities[char]);
 }
 
+/**
+ * Resend's shared sender. Works with no domain setup, but only delivers to the
+ * address that owns the Resend account, so sign up with site.email.
+ */
+const DEFAULT_FROM = "PDYN Website <onboarding@resend.dev>";
+
 /** Throws if email isn't configured or Resend rejects the message. */
 export async function sendContactEmail({ name, email, message }: ContactMessage): Promise<void> {
   // Read at request time so the build needs no secrets.
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.CONTACT_FROM_EMAIL;
+  const from = process.env.CONTACT_FROM_EMAIL || DEFAULT_FROM;
   const to = process.env.CONTACT_TO_EMAIL || site.email;
-  if (!apiKey || !from) {
-    throw new Error("RESEND_API_KEY and CONTACT_FROM_EMAIL must both be set");
-  }
+  if (!apiKey) throw new Error("RESEND_API_KEY must be set");
 
   const { error } = await new Resend(apiKey).emails.send(
     {
