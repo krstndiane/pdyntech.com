@@ -21,7 +21,7 @@ export default function Home() {
 
   return (
     <ViewTransition enter="page-enter" exit="page-exit" default="none">
-    <main className="flex-1 overflow-x-clip">
+    <main id="content" className="flex-1 overflow-x-clip">
       <IntroScreen />
       <section id="top" className="relative flex min-h-svh scroll-mt-(--nav-h) pt-(--nav-h)">
         <div data-beat data-bloom className="pointer-events-none absolute isolate inset-0 overflow-clip"><HeroBackground seam={false} /></div>

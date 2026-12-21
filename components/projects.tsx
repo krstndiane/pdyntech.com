@@ -39,14 +39,18 @@ export function Projects() {
                 <p className="mt-4 max-w-[48ch] text-base leading-relaxed text-fg/80">{project.summary}</p>
                 <div className="mt-auto pt-5">
                   <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-4">
-                    <a
-                      href={project.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="relative z-10 min-w-0 font-mono text-xs text-muted underline-offset-4 [overflow-wrap:anywhere] hover:text-accent hover:underline sm:text-sm"
-                    >
-                      {project.domain}
-                    </a>
+                    {project.comingSoon ? (
+                      <span className="font-mono text-xs text-muted sm:text-sm">Coming soon</span>
+                    ) : (
+                      <a
+                        href={project.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="relative z-10 min-w-0 font-mono text-xs text-muted underline-offset-4 [overflow-wrap:anywhere] hover:text-accent hover:underline sm:text-sm"
+                      >
+                        {project.domain}
+                      </a>
+                    )}
                     {project.badge ? (
                       <span className="rounded-full border border-accent/60 px-2.5 py-1 font-mono text-[10px] tracking-[0.1em] text-accent uppercase">
                         {project.badge}

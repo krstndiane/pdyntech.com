@@ -151,15 +151,19 @@ export function ProjectPanel({ project, getOrigin, reduced, onClosed }: ProjectP
             )}
 
             <div className="relative mt-8 flex flex-wrap gap-3">
-              <a
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-button bg-accent px-5 py-3 font-medium text-on-accent transition-colors hover:bg-accent-hover"
-              >
-                Visit {project.domain} <span aria-hidden="true">↗</span>
-                <span className="sr-only">(opens in a new tab)</span>
-              </a>
+              {project.comingSoon ? (
+                <span className="inline-flex items-center rounded-button border border-line px-5 py-3 font-medium text-muted">Coming soon</span>
+              ) : (
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-button bg-accent px-5 py-3 font-medium text-on-accent transition-colors hover:bg-accent-hover"
+                >
+                  Visit {project.domain} <span aria-hidden="true">↗</span>
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              )}
               {project.demo && (
                 <a
                   href={project.demo.url}

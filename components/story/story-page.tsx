@@ -181,7 +181,7 @@ export function StoryPage() {
   const { closing } = story;
   return (
     <ViewTransition enter="page-enter" exit="page-exit" default="none">
-      <main className="flex-1 overflow-x-clip pt-(--nav-h)">
+      <main id="content" className="flex-1 overflow-x-clip pt-(--nav-h)">
         <span aria-hidden="true" className="pdyn-route-sweep" />
         <StoryScroll />
 
