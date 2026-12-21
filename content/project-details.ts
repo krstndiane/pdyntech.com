@@ -101,7 +101,6 @@ export const projectDetails: Record<string, ProjectDetail> = {
 
   imy: {
     status: { label: "In development", note: "The site at imy.pdyntech.com isn't public yet." },
-    siteLive: false,
     overview: [
       "imy is a safer place for the message you almost sent. Teach the app how someone writes, then chat with that style again.",
       "Use imy to talk to them while still keeping your self-respect.",

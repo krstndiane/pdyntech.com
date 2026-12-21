@@ -27,8 +27,6 @@ export type Project = {
   /** Badge text on the featured card. */
   badge?: string;
   award?: Award;
-  /** The site isn't public yet: show "Coming soon" instead of linking to it. */
-  comingSoon?: boolean;
   /** Product demo video, if there is one. */
   demo?: Demo;
 };
@@ -88,9 +86,9 @@ export const projects: Project[] = [
     name: "imy",
     category: "APPLIED AI",
     summary: "Teach an app how someone writes, then chat with that style again.",
-    domain: "imy.pdyntech.com",
-    url: "https://imy.pdyntech.com",
-    comingSoon: true,
+    // Links the repo until imy.pdyntech.com is public.
+    domain: "github.com/krstndiane/imy",
+    url: "https://github.com/krstndiane/imy",
     logo: "/brand/imy-logo-512.png",
     familyMark: "/brand/imy-mark.svg",
     icon: "chat",
