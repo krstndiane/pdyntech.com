@@ -3,9 +3,9 @@
 pdyntech.com is the site for **PDYN Technologies** (aka Padayon Tech; "Padayon" = keep going).
 Stack: Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · pnpm · deployed on Vercel.
 
-Read this whole file before you write code. Then read **`docs/BRAND.md`** (brand and UI plan) and the prompt file you were given in `prompts/`. Visual references are in `docs/reference/`. The mockups are `docs/reference/PDYN-Tech-Website-Mockups.pdf`. Dia's later notes in `docs/reference/dia-notes-2026-12-18/` override the mockups where they differ.
+Read this whole file before you write code. Then read **`docs/BRAND.md`** (brand and UI plan). Visual references are in `docs/reference/`. The mockups are `docs/reference/PDYN-Tech-Website-Mockups.pdf`. Dia's later notes in `docs/reference/dia-notes-2026-12-18/` override the mockups where they differ.
 
-**The site is one scrolling landing page** at `/`, with sections `#top`, `#projects`, `#recognition`, `#about`, `#contact`. The old routes (`/projects`, …) redirect to those anchors (`next.config.ts`).
+**The main page is one scrolling landing page** at `/`, with sections `#top`, `#projects`, `#about`, `#contact`. The old routes (`/projects`, …) redirect to those anchors, and `/recognition` goes to `#projects` (`next.config.ts`). Each project also has a page at `/projects/<slug>`, and the full story is at `/story`.
 
 ## Who owns what
 
@@ -17,7 +17,7 @@ Read this whole file before you write code. Then read **`docs/BRAND.md`** (brand
 | `app/sitemap.ts`, `app/robots.ts`, `app/opengraph-image.*`, `app/icon.*`, `app/apple-icon.*`, `app/manifest.ts` | **Grok** | `feat/backend` |
 | `components/motion/**`, `public/showcase/**` | **Claude** | `feat/motion` |
 | `public/brand/**` | **Gemini** (outside Orca, files delivered by Dia). The lead seeded the PDYN mark and wordmark. | `feat/brand` |
-| `docs/**`, `content/**`, theme tokens (`app/theme.css`, `app/globals.css`, `app/fonts.ts`), `lib/contact-contract.ts`, root config (`package.json` scripts, `next.config.ts`, `tsconfig.json`, `eslint.config.mjs`), `AGENTS.md`, `prompts/` | **Lead** only | `main` (via lead) |
+| `docs/**`, `content/**`, theme tokens (`app/theme.css`, `app/globals.css`, `app/fonts.ts`), `lib/contact-contract.ts`, root config (`package.json` scripts, `next.config.ts`, `tsconfig.json`, `eslint.config.mjs`), `AGENTS.md` | **Lead** only | `main` (via lead) |
 
 Everyone may **read** everything. You only **write** inside your own rows.
 If the work you need is in someone else's folder, stop and ask Dia. Don't make the edit yourself.
@@ -47,7 +47,7 @@ These exist so nobody has to edit another agent's files. Import them; don't chan
   - PDYN mark: `/brand/pdyn-mark.png` (original tile).
   - Wordmarks: `/brand/pdyn-wordmark-white.png` ("PDYN / TECHNOLOGIES") and `/brand/pdyn-wordmark-pdyn-white.png` ("PDYN" only, for the nav). Both are keyed straight out of the original lockup, white on transparent.
   - Product logos: `project.logo` (`/brand/<slug>-logo-512.png`) is each product's own app logo. Use it on cards and in the showcase.
-  - `pdyn-mark.svg` / `pdyn-arrow.svg` are geometry for the intro animation only. The `*-mark.svg` family marks and `sailboat.svg` came from the Gemini brief. Only `sailboat.svg` is in use (the Recognition watermark).
+  - `pdyn-mark.svg` / `pdyn-arrow.svg` are geometry for the intro animation only. The `*-mark.svg` family marks and `sailboat.svg` came from the Gemini brief. Neither is on the site right now.
 - **SEO API:** `@/lib/server/seo` exports `rootMetadata` (used in `app/layout.tsx`) and `pageMetadata({ title, description?, path })` (used by every page's `export const metadata`). Grok may change what they return but not their signatures.
 - **Contact API:** `@/lib/contact-contract` defines `CONTACT_ENDPOINT`, `CONTACT_LIMITS`, `ContactRequest`, `ContactResponse`. The form (Codex) and the route (Grok) both follow it exactly.
 
