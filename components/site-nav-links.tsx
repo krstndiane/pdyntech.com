@@ -1,32 +1,35 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { site } from "@/content/site";
 import { Button } from "./button";
+import { SoundToggle } from "./motion";
 
 export function SiteNavLinks() {
   return (
-    <>
+    <div className="flex items-center md:gap-3">
       <nav aria-label="Primary" className="hidden items-center gap-6 md:flex lg:gap-9">
         {site.nav.map((item) => (
-          <a
+          <Link
             key={item.href}
             href={item.href}
             data-section
             className="text-sm transition-colors hover:text-accent aria-[current=location]:text-accent lg:text-base"
           >
             {item.label}
-          </a>
+          </Link>
         ))}
         <Button href={site.cta.href} pill>{site.cta.label}</Button>
       </nav>
+      <SoundToggle className="md:-mr-3" />
       <MobileMenu />
       <noscript>
         <nav className="fixed inset-x-0 top-16 flex justify-around bg-bg py-2 text-sm md:hidden">
           {site.nav.map(item => <a key={item.id} href={item.href}>{item.label}</a>)}
         </nav>
       </noscript>
-    </>
+    </div>
   );
 }
 
@@ -93,7 +96,7 @@ function MobileMenu() {
         </div>
         <nav aria-label="Mobile primary" className="flex flex-col">
           {site.nav.map((item) => (
-            <a
+            <Link
               key={item.href}
               href={item.href}
               onClick={closeMenu}
@@ -101,7 +104,7 @@ function MobileMenu() {
               className="border-b border-line py-5 font-display text-2xl font-bold aria-[current=location]:text-accent"
             >
               {item.label}
-            </a>
+            </Link>
           ))}
           <Button href={site.cta.href} onClick={closeMenu} className="mt-8">
             {site.cta.label}

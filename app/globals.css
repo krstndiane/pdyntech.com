@@ -6,8 +6,8 @@ html {
   color-scheme: dark;
 }
 
+/* No background on body: it would paint over the living canvas (z -10). */
 body {
-  background: var(--pdyn-bg);
   color: var(--pdyn-fg);
 }
 
@@ -33,7 +33,119 @@ body {
   }
 }
 
+/* The living background replaces the static gradients once it is drawing.
+   Without WebGL or JS they stay as they were. */
+[data-living-canvas] {
+  opacity: 0;
+  transition: opacity 1.2s var(--pdyn-ease-out);
+}
+[data-living] [data-living-canvas] {
+  opacity: 1;
+}
+.bg-hero,
+.pdyn-static-glow {
+  transition: opacity 1.2s var(--pdyn-ease-out);
+}
+[data-living] :is(.bg-hero, .pdyn-static-glow) {
+  opacity: 0;
+  animation: none;
+}
+
+/* ---------- The living logo (components/logo.tsx) ----------
+   A breathing halo behind, and a band of light across the front. */
+.pdyn-alive {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+}
+.pdyn-alive::before {
+  --halo: 0.6;
+  content: "";
+  position: absolute;
+  inset: -55%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--pdyn-fg) 34%, transparent) 25%,
+    color-mix(in srgb, var(--pdyn-silver) 16%, transparent) 58%,
+    transparent
+  );
+  opacity: calc(0.6 * var(--halo));
+  pointer-events: none;
+  animation: pdyn-halo 4.5s ease-in-out infinite;
+}
+.pdyn-alive[data-wordmark]::before {
+  inset: -70% -18%;
+  --halo: 0.32;
+}
+:is(a, button):hover .pdyn-alive::before {
+  animation-duration: 1.6s;
+}
+[data-pdyn-hero-mark]::before {
+  --halo: 1;
+}
+/* The hero mark flies above everything; keep its halo behind the name. */
+[data-lockup] > .pdyn-alive[data-wordmark] {
+  z-index: 61;
+}
+/* The light, cut to the logo's shape. Multiplied, so it tints the white and
+   leaves the black arrow black. */
+.pdyn-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  mask: var(--logo) center / 100% 100% no-repeat;
+}
+/* Three copies of one soft band, moved along by exactly one copy: as a light
+   leaves on the right the next is already entering, so the loop has no seam. */
+.pdyn-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0 -100%;
+  background: linear-gradient(
+      90deg,
+      transparent 10%,
+      color-mix(in srgb, var(--pdyn-silver) 14%, transparent) 28%,
+      color-mix(in srgb, var(--pdyn-silver) 48%, transparent) 50%,
+      color-mix(in srgb, var(--pdyn-silver) 14%, transparent) 72%,
+      transparent 90%
+    )
+    0 0 / 33.3333% 100%;
+  animation: pdyn-beam 8s linear infinite;
+}
+/* The light reaches the mark first, then crosses the name. */
+.pdyn-alive[data-wordmark] .pdyn-sheen::before {
+  animation-delay: -6.8s;
+}
+
+@keyframes pdyn-beam {
+  from {
+    transform: translateX(-33.3333%) skewX(-14deg);
+  }
+  to {
+    transform: translateX(0) skewX(-14deg);
+  }
+}
+@keyframes pdyn-halo {
+  0%,
+  100% {
+    opacity: calc(0.4 * var(--halo, 1));
+    transform: scale(0.86);
+  }
+  50% {
+    opacity: calc(0.95 * var(--halo, 1));
+    transform: scale(1.08);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .pdyn-alive::before,
+  .pdyn-sheen::before {
+    animation: none;
+  }
   .animate-breathe {
     animation: none;
   }

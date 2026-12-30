@@ -1,7 +1,7 @@
 import type { Headline as HeadlineCopy } from "@/content/site";
 
 const sizes = {
-  home: "text-[clamp(1.125rem,5.7vw,3.75rem)] lg:text-[clamp(2.25rem,4vw,3.625rem)]",
+  home: "text-[clamp(1.125rem,5.7vw,3.75rem)] lg:text-[clamp(2.125rem,3.7vw,3.375rem)]",
   default: "text-[clamp(2.25rem,5vw,4.5rem)]",
   about: "text-[clamp(1.625rem,7.65vw,2.25rem)] sm:text-[clamp(2.25rem,4.8vw,3.875rem)]",
   recognition: "text-[clamp(2.75rem,6.5vw,5.5rem)]",

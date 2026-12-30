@@ -39,7 +39,7 @@ export default function Home() {
           </div>
 
           <div className="relative flex items-center justify-center lg:-mt-6">
-            <div aria-hidden="true" className="bg-glow pointer-events-none animate-breathe absolute -mt-16 size-[34rem] rounded-full lg:size-[42rem]" />
+            <div aria-hidden="true" className="pdyn-static-glow bg-glow pointer-events-none animate-breathe absolute -mt-16 size-[34rem] rounded-full lg:size-[42rem]" />
             <LogoLockup />
           </div>
         </Container>

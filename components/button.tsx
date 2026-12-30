@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { MouseEventHandler, ReactNode } from "react";
 
 type ButtonProps = {
@@ -30,8 +31,12 @@ export function Button({
     ? "min-h-10 rounded-full px-5 py-2 text-sm lg:px-6 lg:text-base"
     : "min-h-11 rounded-button px-2.5 py-2.5 text-[clamp(0.75rem,3.45vw,0.875rem)] sm:min-h-13 sm:px-8 sm:text-lg";
 
+  // Links inside the site go through the router: a full page load would cut the
+  // sound and restart the background.
+  const Tag = href.startsWith("/") && !external ? Link : "a";
+
   return (
-    <a
+    <Tag
       href={href}
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
@@ -40,6 +45,6 @@ export function Button({
     >
       {children}
       {arrow ? <span aria-hidden>{arrow}</span> : null}
-    </a>
+    </Tag>
   );
 }

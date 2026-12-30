@@ -2,12 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { projects } from "@/content/projects";
-import { story, type StoryChapter } from "@/content/story";
+import { story, type StoryChapter, type StoryPhoto } from "@/content/story";
 import { Button } from "../button";
 import { Container } from "../container";
 import { Eyebrow } from "../eyebrow";
 import { HeroBackground } from "../hero-background";
-import { LogoMark } from "../logo";
 import { Reveal } from "../motion";
 import { StoryScroll } from "./story-scroll";
 
@@ -24,66 +23,74 @@ function Quote({ text }: { text: string }) {
   );
 }
 
-function Chapter({ chapter, index }: { chapter: StoryChapter; index: number }) {
+function Photo({ photo, sizes, whole = false, className = "" }: {
+  photo: StoryPhoto;
+  sizes: string;
+  /** Show the full frame: no zoom, no drift. */
+  whole?: boolean;
+  className?: string;
+}) {
   return (
-    <li data-chapter className="group/ch relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 pb-24 last:pb-4 lg:grid-cols-[11rem_3rem_minmax(0,1fr)] lg:gap-x-8">
+    <div className={`overflow-hidden rounded-card border border-line shadow-lift ${className}`}>
+      <Image data-parallax={whole ? undefined : true} src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes={sizes}
+        className={`h-auto w-full ${whole ? "" : "scale-110 will-change-transform"}`} />
+    </div>
+  );
+}
+
+// Every chapter sits on the same columns: date, rail, text, photo. The title
+// runs across text and photo; --t is its size, so the date and the marker can
+// center on its first line at any width.
+function Chapter({ chapter, index }: { chapter: StoryChapter; index: number }) {
+  const { photos, wide } = chapter;
+  return (
+    <li data-chapter className="group/ch relative grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-5 pb-24 [--t:clamp(1.75rem,3.6vw,3rem)] last:pb-4 lg:grid-cols-[8rem_1.75rem_minmax(0,1fr)] lg:gap-x-8 lg:pb-32">
       {/* Marker on the rail: grey until reached, then orange with a soft glow.
           Each time the line reaches it, a ring pulses out (CSS restarts the
           animation whenever data-reached is added again). */}
       <span
         aria-hidden="true"
-        className="relative z-10 col-start-1 mt-0.5 grid size-7 place-items-center justify-self-center rounded-full border-[3px] border-line-strong bg-bg transition-[border-color,box-shadow] duration-500 group-data-reached/ch:border-[var(--pdyn-marker-light)] group-data-reached/ch:shadow-[0_0_28px_6px_var(--pdyn-marker-glow)] lg:col-start-2"
+        className="relative z-10 col-start-1 row-start-1 grid size-7 place-items-center rounded-full border-[3px] border-line-strong bg-bg transition-[border-color,box-shadow] duration-500 group-data-reached/ch:border-[var(--pdyn-marker-light)] group-data-reached/ch:shadow-[0_0_28px_6px_var(--pdyn-marker-glow)] lg:col-start-2 lg:mt-[calc((var(--t)*1.05-1.75rem)/2)]"
       >
-        <span className="pdyn-marker-pulse pointer-events-none absolute -inset-[3px] rounded-full bg-[var(--pdyn-marker-light)] opacity-0" />
+        <span className="pdyn-marker-pulse pointer-events-none absolute -inset-[3px] rounded-full border-2 border-[var(--pdyn-marker-light)] opacity-0" />
         <span className="pdyn-marker-pulse pdyn-marker-pulse-late pointer-events-none absolute -inset-[3px] rounded-full border-2 border-[var(--pdyn-marker-light)] opacity-0" />
         <span className="size-3 scale-0 rounded-full bg-[var(--pdyn-marker-light)] transition-transform duration-500 ease-pdyn group-data-reached/ch:scale-100" />
       </span>
 
-      <p className="col-start-2 row-start-1 font-mono text-xs tracking-eyebrow text-muted uppercase lg:col-start-1 lg:mt-1 lg:text-right">
+      <p className="col-start-2 row-start-1 mt-1.5 font-mono text-xs leading-4 tracking-[0.16em] text-muted uppercase lg:col-start-1 lg:mt-[calc((var(--t)*1.05-1rem)/2)] lg:text-right">
         <span className="text-accent">{String(index + 1).padStart(2, "0")}</span>
-        {chapter.when ? <span className="lg:mt-1 lg:block"><span className="lg:hidden"> · </span>{chapter.when}</span> : null}
+        {chapter.when ? <span className="lg:mt-1.5 lg:block"><span className="lg:hidden"> · </span>{chapter.when}</span> : null}
       </p>
 
-      <Reveal className="col-start-2 mt-3 lg:col-start-3 lg:row-start-1 lg:mt-0">
-        <h2 className="font-display text-[clamp(1.75rem,4vw,3.25rem)] leading-[1.05] font-extrabold tracking-[-0.02em]">
+      <Reveal className="col-start-2 mt-4 min-w-0 lg:col-start-3 lg:row-start-1 lg:mt-0">
+        <h2 className="font-display text-[length:var(--t)] leading-[1.05] font-extrabold tracking-[-0.02em] text-balance">
           {chapter.title}
         </h2>
-        <p className="mt-4 max-w-[58ch] text-lg leading-relaxed text-fg/80">{chapter.body}</p>
 
-        {chapter.quotes ? (
-          <div className="mt-8 max-w-[46ch] space-y-6">
-            {chapter.quotes.map((q) => <Quote key={q.slice(0, 24)} text={q} />)}
-          </div>
-        ) : null}
-
-        {chapter.image ? (
-          <figure className="mt-10 max-w-3xl">
-            <div className="overflow-hidden rounded-card border border-line">
-              <Image
-                data-parallax
-                src={chapter.image.src}
-                alt={chapter.image.alt}
-                width={chapter.image.width}
-                height={chapter.image.height}
-                sizes="(min-width: 1024px) 48rem, 100vw"
-                className="h-auto w-full scale-110 will-change-transform"
-              />
-            </div>
-            {chapter.image.caption ? (
-              <figcaption className="mt-3 font-mono text-xs text-muted">{chapter.image.caption}</figcaption>
+        <div className={`mt-6 grid gap-x-12 gap-y-10 lg:mt-8 ${photos && !wide ? "md:grid-cols-2" : ""}`}>
+          <div className="min-w-0">
+            <p className="max-w-[58ch] text-lg leading-relaxed text-fg/80">{chapter.body}</p>
+            {chapter.quotes ? (
+              <div className="mt-8 max-w-[46ch] space-y-6">
+                {chapter.quotes.map((q) => <Quote key={q.slice(0, 24)} text={q} />)}
+              </div>
             ) : null}
-          </figure>
-        ) : null}
-
-        {chapter.mark ? (
-          <div className="mt-10 flex items-center gap-5">
-            <LogoMark size={88} />
-            <Image src="/brand/pdyn-wordmark-white.png" alt="PDYN Technologies" width={1310} height={440} sizes="200px" className="h-16 w-auto" />
           </div>
-        ) : null}
+
+          {photos ? (
+            <div className={photos.length > 1 ? "grid grid-cols-2 items-start gap-4" : "min-w-0"}>
+              {photos.map((photo, i) => (
+                <Photo key={photo.src} photo={photo} whole={wide}
+                  sizes={wide ? "(min-width: 1024px) 62rem, 90vw" : photos.length > 1 ? "(min-width: 768px) 15rem, 45vw" : "(min-width: 768px) 30rem, 90vw"}
+                  // The second of a pair steps down a little.
+                  className={i ? "mt-10" : ""} />
+              ))}
+            </div>
+          ) : null}
+        </div>
 
         {chapter.lineup ? (
-          <ul className="mt-10 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3">
+          <ul className="mt-10 grid gap-3 min-[30rem]:grid-cols-2 lg:grid-cols-3">
             {projects.map((p) => (
               <li key={p.slug}>
                 <Link
@@ -202,13 +209,13 @@ export function StoryPage() {
         <Container wide className="relative pt-10 pb-24">
           <ol data-story-timeline className="relative">
             {/* Rail: a faint track, and the orange fill driven by scroll. */}
-            <span aria-hidden="true" className="absolute top-2 bottom-0 left-[1.25rem] w-0.5 -translate-x-1/2 bg-line lg:left-[calc(11rem+2rem+1.5rem)]" />
+            <span aria-hidden="true" className="absolute top-2 bottom-0 left-3.5 w-0.5 -translate-x-1/2 bg-line lg:left-[calc(8rem+2rem+0.875rem)]" />
             <span aria-hidden="true" data-story-fill
-              className="absolute top-2 bottom-0 left-[1.25rem] w-0.5 origin-top -translate-x-1/2 bg-accent lg:left-[calc(11rem+2rem+1.5rem)]"
+              className="absolute top-2 bottom-0 left-3.5 w-0.5 origin-top -translate-x-1/2 bg-accent lg:left-[calc(8rem+2rem+0.875rem)]"
               style={{ transform: "scaleY(0)" }} />
             {/* Arrowhead riding the end of the fill, pointing down the timeline. */}
             <svg aria-hidden="true" data-story-tip viewBox="0 0 16 10" fill="none"
-              className="absolute top-0 left-[1.25rem] z-20 h-2.5 w-4 text-accent opacity-0 lg:left-[calc(11rem+2rem+1.5rem)]"
+              className="absolute top-0 left-3.5 z-20 h-2.5 w-4 text-accent opacity-0 lg:left-[calc(8rem+2rem+0.875rem)]"
               style={{ transform: "translate(-50%, 0)" }}>
               <path d="M1.5 1.5 L8 8 L14.5 1.5" stroke="currentColor" strokeWidth={2.5} strokeLinecap="square" strokeLinejoin="miter" />
             </svg>
@@ -219,7 +226,7 @@ export function StoryPage() {
         {/* Closing, in Diane's words */}
         <div aria-label="In her words" className="relative isolate">
           <HeroBackground />
-          <Container wide className="grid items-center gap-12 py-20 lg:grid-cols-[minmax(0,1fr)_22rem] lg:py-28">
+          <Container wide className="grid items-center gap-12 py-20 lg:grid-cols-[minmax(0,1fr)_26rem] lg:py-28">
             <Reveal>
               <div className="max-w-[40ch] space-y-8">
                 <blockquote className="border-l-2 border-accent pl-5">
@@ -242,9 +249,9 @@ export function StoryPage() {
                 <Button href="/#contact" variant="secondary">Get in touch</Button>
               </div>
             </Reveal>
-            <figure className="mx-auto w-full max-w-[22rem] overflow-hidden rounded-panel border border-line shadow-lift">
+            <figure className="mx-auto w-full max-w-[26rem] overflow-hidden rounded-panel border border-line shadow-lift">
               <Image data-parallax src={closing.image.src} alt={closing.image.alt} width={closing.image.width}
-                height={closing.image.height} sizes="22rem" className="h-auto w-full scale-110 will-change-transform" />
+                height={closing.image.height} sizes="26rem" className="h-auto w-full scale-110 will-change-transform" />
             </figure>
           </Container>
         </div>

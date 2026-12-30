@@ -57,6 +57,12 @@
   inset: 0;
 }
 
+/* Black, nothing moving, until the sound is ready to start with the arrow. */
+.root[data-hold],
+.root[data-hold] * {
+  animation-play-state: paused !important;
+}
+
 /* ---------- Ground: the hero's own light, nearly out ---------- */
 
 .ground {

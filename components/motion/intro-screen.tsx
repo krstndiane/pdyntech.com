@@ -10,6 +10,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { InlineScript } from "./inline-script";
+import { arrowSound } from "./sound";
 import styles from "./intro-screen.module.css";
 
 // Full-screen PDYN intro, shown once per session before the landing page.
@@ -45,6 +46,10 @@ const REDUCED = "(prefers-reduced-motion: reduce)";
 /** Upper bound for the whole timeline, in case animationend never arrives. */
 const FAILSAFE_MS = 4500;
 const DONE_ATTR = "data-pdyn-intro";
+/** Set while the timeline waits for the sound code to load. */
+const HOLD_ATTR = "data-hold";
+/** It never waits longer than this. */
+const HOLD_MAX_MS = 2500;
 /** Beat between the arrow arriving and the camera pulling back. */
 const HOLD_MS = 200;
 const FLIGHT_MS = 900;
@@ -82,7 +87,7 @@ const noopSubscribe = () => () => {};
 
 function bootScript(id: string) {
   // Keep in sync with readMode().
-  return `(function(){var e=document.getElementById(${JSON.stringify(id)});if(!e)return;var p=false;try{p=!sessionStorage.getItem(${JSON.stringify(SEEN_KEY)})&&!matchMedia(${JSON.stringify(REDUCED)}).matches}catch(x){}if(!p){document.documentElement.setAttribute(${JSON.stringify(DONE_ATTR)},"done");e.style.display="none";return}if(e.showPopover){try{e.showPopover()}catch(x){}}})()`;
+  return `(function(){var e=document.getElementById(${JSON.stringify(id)});if(!e)return;var p=false;try{p=!sessionStorage.getItem(${JSON.stringify(SEEN_KEY)})&&!matchMedia(${JSON.stringify(REDUCED)}).matches}catch(x){}if(!p){document.documentElement.setAttribute(${JSON.stringify(DONE_ATTR)},"done");e.style.display="none";return}try{if(localStorage.getItem("pdyn-sound")!=="off"){var c=new AudioContext();if(c.state==="running"){e.setAttribute(${JSON.stringify(HOLD_ATTR)},"");setTimeout(function(){e.removeAttribute(${JSON.stringify(HOLD_ATTR)})},${HOLD_MAX_MS})}c.close()}}catch(x){}if(e.showPopover){try{e.showPopover()}catch(x){}}})()`;
 }
 
 function focusPageHeading() {
@@ -111,6 +116,7 @@ export function IntroScreen() {
   const mode = useSyncExternalStore(noopSubscribe, readMode, () => "play" as Mode);
   const [phase, setPhase] = useState<Phase>("play");
   const focusAfter = useRef(false);
+  const sound = useRef<ReturnType<typeof arrowSound> | null>(null);
 
   const active = mode === "play" && phase !== "done";
 
@@ -133,6 +139,7 @@ export function IntroScreen() {
       return;
     }
     landing.current = "off";
+    sound.current?.stop();
     markIntroDone();
     setPhase((p) => (p === "play" ? "leaving" : p));
   }, []);
@@ -148,6 +155,7 @@ export function IntroScreen() {
       return;
     }
     landing.current = "flying";
+    sound.current?.snap(TILE_AT_MS);
     const m = mark.getBoundingClientRect();
     const dx = hero.left + hero.width / 2 - (m.left + m.width / 2);
     const dy = hero.top + hero.height / 2 - (m.top + m.height / 2);
@@ -164,6 +172,18 @@ export function IntroScreen() {
       .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, delay: CLEAR_AT_MS + 440, fill: "forwards" })
       .finished.then(finish, () => {});
   }, [finish, skip]);
+
+  // Score the arrow. Started once, and left to ring out after the overlay goes.
+  useEffect(() => {
+    if (!active || sound.current) return;
+    ref.current?.removeAttribute(HOLD_ATTR);
+    const shaft = ref.current?.querySelector(`.${styles.shaft}`)?.getAnimations()[0];
+    const at = Number(shaft?.currentTime ?? 0);
+    // The arrow has already landed (slow hydration): stay quiet.
+    if (at >= 1400) return;
+    const start = performance.now() - at;
+    sound.current = arrowSound(() => performance.now() - start);
+  }, [active]);
 
   // Arm the landing, which replaces the CSS fade (data-land). Too late if that
   // fade is already running (slow hydration): then just let it finish.

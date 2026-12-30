@@ -1,9 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/content/site";
 import { ContactIcon } from "./contact-icon";
 import { Container } from "./container";
-import { LogoMark } from "./logo";
+import { FullWordmark, LogoMark } from "./logo";
 
 // Three columns on desktop (copyright, lockup, contact), stacked and centered
 // on phones with the lockup first.
@@ -19,14 +18,7 @@ export function SiteFooter() {
           className="order-1 flex items-center justify-center gap-3 justify-self-center sm:order-2"
         >
           <LogoMark size={44} />
-          <Image
-            src="/brand/pdyn-wordmark-white.png"
-            alt=""
-            width={1310}
-            height={440}
-            sizes="132px"
-            className="h-11 w-auto"
-          />
+          <FullWordmark alt="" sizes="132px" className="h-11 w-auto" />
         </Link>
 
         <div className="order-2 flex items-center justify-center gap-5 text-sm text-muted sm:order-3 sm:justify-end">

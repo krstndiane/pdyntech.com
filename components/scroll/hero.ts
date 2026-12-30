@@ -26,7 +26,7 @@ export function hero(section: HTMLElement) {
   const find = (selector: string) => section.querySelector<HTMLElement>(selector)!;
   const mark = find("[data-pdyn-hero-mark]");
   const lockup = find("[data-lockup]");
-  const wordmark = find("[data-lockup] > img");
+  const wordmark = find("[data-lockup] > [data-wordmark]");
   const text = find("[data-copy]");
   const bloom = find("[data-bloom]");
   const arrow = find("[data-chevron]");

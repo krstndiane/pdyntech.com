@@ -62,6 +62,8 @@ export const site = {
     copyright: "© 2026 PDYN Technologies. All rights reserved.",
     facebookLabel: "Kristina Diane Aviles on Facebook",
   },
+  /** The mute button in the nav. */
+  sound: { label: "Sound effects", on: "Sound is on", off: "Sound is off" },
   /** Single-page site: every nav item is an anchor on "/". `id` matches the section element id. */
   nav: [
     { label: "Projects", href: "/#projects", id: "projects" },

@@ -39,6 +39,10 @@ These exist so nobody has to edit another agent's files. Import them; don't chan
   - `<ProjectShowcase projects={Project[]} />`: inside the pinned stage of `#projects`.
   - `<Reveal delay? className?>…</Reveal>`: fade-up on scroll, wrapping sections and cards.
   Claude may change what they render but not their names or props. Codex mounts them and never edits their internals.
+  - `<LivingBackground />`: the moving color field, mounted once in `app/layout.tsx`. It is a fixed canvas at `z -10`, so don't put an opaque background on `body` or on page sections. It darkens itself behind text. `.bg-hero` is now only the fallback without WebGL.
+  - `<SoundToggle />`: the nav's mute button. It also starts the site-wide sounds (`components/motion/sound.ts`), which cover every link and button, so components don't add their own.
+  - Links inside the site use `next/link` (or `<Button>`, which does it for you). A plain `<a href="/…">` reloads the page, which cuts the sound.
+  - PDYN logos come from `components/logo.tsx`, which adds the halo and light sweep. Don't place the PNGs directly.
 - **DOM hooks between the page and the motion layer** (attributes, no props):
   - `data-pdyn-scroll-stage` goes on the tall wrapper around the showcase's sticky viewport (Codex). `ProjectShowcase` finds its closest ancestor with this attribute and maps the wrapper's scroll progress (0 to 1) to the project in front (Claude). With no stage, it keeps its timed auto-advance.
   - `data-pdyn-hero-mark` goes on the hero's PDYN mark image (Codex). `IntroScreen` may land its final frame on that element's rect (Claude).

@@ -34,9 +34,10 @@ export function StoryScroll() {
       const tl = timeline?.getBoundingClientRect();
       const heroRect = hero?.getBoundingClientRect();
       const tops = chapters.map((c) => c.getBoundingClientRect().top);
-      const centres = reduced ? [] : drifting.map((el) => {
+      const drifts = reduced ? [] : drifting.map((el) => {
         const r = el.getBoundingClientRect();
-        return (r.top + r.height / 2 - vh / 2) / vh;
+        // Stay inside the 10% the photo is enlarged by, whatever its size.
+        return clamp((r.top + r.height / 2 - vh / 2) / vh, -1, 1) * r.height * 0.036;
       });
       // Writes
       if (tl && fill) {
@@ -51,7 +52,7 @@ export function StoryScroll() {
       }
       chapters.forEach((c, i) => c.toggleAttribute("data-reached", tops[i] < vh * 0.55));
       drifting.forEach((el, i) => {
-        el.style.transform = reduced ? "" : `translate3d(0, ${(-centres[i] * 48).toFixed(1)}px, 0)`;
+        el.style.transform = reduced ? "" : `translate3d(0, ${(-drifts[i]).toFixed(1)}px, 0)`;
       });
       if (heroRect && heroInner) {
         const p = reduced ? 0 : clamp(-heroRect.top / Math.max(heroRect.height, 1));
